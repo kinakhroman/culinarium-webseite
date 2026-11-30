@@ -91,15 +91,9 @@ const GROUPS: Group[] = [
 export default function CateringSpeisekartePage() {
   return (
     <div className="font-body bg-paper text-ink antialiased selection:bg-paprika selection:text-paper">
-      <link rel="preconnect" href="https://fonts.googleapis.com" />
-      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-      <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Bitter:ital,wght@0,400..900;1,400..700&family=Hanken+Grotesk:wght@400..800&display=swap"
-      />
 
       {/* ===== Header ===== */}
-      <header className="sticky top-0 z-50 bg-paper/85 backdrop-blur-md border-b border-ink/10">
+      <header className="sticky top-0 z-50 bg-paper border-b border-ink/10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-3 group">
             <Image
@@ -148,7 +142,7 @@ export default function CateringSpeisekartePage() {
             <ArrowLeft className="h-4 w-4" />
             Zurück zum Baustellen-Catering
           </Link>
-          <span className="mt-6 block text-xs font-bold uppercase tracking-[0.15em] text-paprika">
+          <span className="mt-6 block text-base text-ink-soft">
             Speisekarte
           </span>
           <h1 className="font-display mt-3 text-4xl sm:text-5xl font-semibold leading-tight">
@@ -163,7 +157,7 @@ export default function CateringSpeisekartePage() {
           <nav className="mt-7 flex flex-wrap gap-2">
             <a
               href="#sets"
-              className="inline-flex items-center gap-2 rounded-full border border-paprika/30 bg-paprika/10 px-4 py-2 text-sm font-bold text-paprika hover:bg-paprika hover:text-paper transition-colors"
+              className="inline-flex items-center gap-2 rounded-full border border-paprika-dark/40 bg-paper px-4 py-2 text-sm font-bold text-paprika-dark hover:bg-paprika hover:text-paper transition-colors"
             >
               <Package className="h-4 w-4" />
               Menüs &amp; Sets
@@ -190,7 +184,7 @@ export default function CateringSpeisekartePage() {
               <Package className="h-6 w-6 text-paprika" />
             </div>
             <div>
-              <span className="text-xs font-bold uppercase tracking-[0.15em] text-paprika">
+              <span className="text-base text-ink-soft">
                 Menüs &amp; Sets
               </span>
               <h2 className="font-display mt-2 text-3xl sm:text-4xl font-semibold">Im Set sparen</h2>
@@ -242,7 +236,7 @@ export default function CateringSpeisekartePage() {
                 <Icon className="h-6 w-6 text-paprika" />
               </div>
               <div>
-                <span className="text-xs font-bold uppercase tracking-[0.15em] text-paprika">
+                <span className="text-base text-ink-soft">
                   {label}
                 </span>
                 <h2 className="font-display mt-2 text-3xl sm:text-4xl font-semibold">{title}</h2>

@@ -7,10 +7,10 @@
 }
 @layer components {
   .font-display {
-    font-family: "Bitter", "Playfair Display", Georgia, serif;
+    font-family: var(--font-heading), Georgia, serif;
   }
   .font-body {
-    font-family: "Hanken Grotesk", "Inter", system-ui, sans-serif;
+    font-family: var(--font-sans), system-ui, sans-serif;
   }
 }
 
@@ -52,8 +52,8 @@
   --font-heading: 'Fraunces', Georgia, serif;
 
   /* Baustellen-Catering – "Appetit & Handwerk" */
-  --font-display: "Bitter", Georgia, serif;
-  --font-body: "Hanken Grotesk", system-ui, sans-serif;
+  --font-display: var(--font-heading), Georgia, serif;
+  --font-body: var(--font-sans), system-ui, sans-serif;
 
   --color-paper: #F8F1E7;
   --color-paper-deep: #F0E5D4;
@@ -242,7 +242,10 @@ h1, h2 {
 }
 
 /* Fließtext bricht ohne einzelnes Wort in der letzten Zeile. */
-p {
+p,
+li,
+dt,
+dd {
   text-wrap: pretty;
 }
 

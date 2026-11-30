@@ -88,7 +88,7 @@ export function CateringInquiryForm() {
           name="message"
           rows={3}
           placeholder="Wie oft, ab wann, besondere Wünsche (z. B. vegetarisch / halal)?"
-          className="w-full rounded-xl bg-paper/95 border border-transparent px-4 py-3 text-ink placeholder:text-ink/40 outline-none transition-all focus:border-ember focus:ring-2 focus:ring-ember/30"
+          className="w-full rounded-xl bg-paper/95 border border-transparent px-4 py-3 text-ink placeholder:text-ink/60 outline-none transition-all focus:border-ember focus:ring-2 focus:ring-ember/30"
         />
       </div>
 
@@ -114,7 +114,7 @@ export function CateringInquiryForm() {
           </>
         )}
       </button>
-      <p className="text-xs text-paper/55 text-center">
+      <p className="text-sm text-paper/80 text-center">
         Kostenlos &amp; unverbindlich. Wir nutzen Ihre Daten nur zur Bearbeitung
         der Anfrage.
       </p>
@@ -150,7 +150,7 @@ function Field({
         required={required}
         inputMode={inputMode}
         placeholder={placeholder}
-        className="w-full rounded-xl bg-paper/95 border border-transparent px-4 py-3 text-ink placeholder:text-ink/40 outline-none transition-all focus:border-ember focus:ring-2 focus:ring-ember/30"
+        className="w-full rounded-xl bg-paper/95 border border-transparent px-4 py-3 text-ink placeholder:text-ink/60 outline-none transition-all focus:border-ember focus:ring-2 focus:ring-ember/30"
       />
     </div>
   );
