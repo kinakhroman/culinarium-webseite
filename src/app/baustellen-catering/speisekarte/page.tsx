@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { Phone, ArrowLeft, ArrowRight, Coffee, Flame, UtensilsCrossed, CupSoda, Package } from "lucide-react";
+import { ArrowLeft, ArrowRight, Coffee, Flame, UtensilsCrossed, CupSoda } from "lucide-react";
+import { Footer } from "@/components/layout/footer";
 
 const PHONE_DISPLAY = "030 56553364";
 const PHONE_TEL = "+493056553364";
@@ -88,43 +89,34 @@ const GROUPS: Group[] = [
   },
 ];
 
+const H2 = "font-heading text-[28px] md:text-[40px] leading-tight text-neutral-900";
+
 export default function CateringSpeisekartePage() {
   return (
-    <div className="font-body bg-paper text-ink antialiased selection:bg-paprika selection:text-paper">
-
-      {/* ===== Header ===== */}
-      <header className="sticky top-0 z-50 bg-paper border-b border-ink/10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-3 group">
+    <div className="bg-warm-50 text-neutral-900">
+      {/* ===== Kopf: wie auf der Catering-Seite ===== */}
+      <header className="sticky top-0 z-50 bg-warm-50 border-b border-neutral-200">
+        <div className="c-wrap flex items-center justify-between h-16 md:h-[72px]">
+          <Link href="/" className="flex items-center gap-3 shrink-0" aria-label="Culinarium, zur Startseite">
             <Image
               src="/images/logo-emblem.png"
-              alt="Culinarium am Bau"
-              width={48}
-              height={48}
-              className="w-10 h-10 md:w-12 md:h-12 object-contain transition-transform duration-300 group-hover:scale-105"
+              alt=""
+              width={44}
+              height={44}
+              className="w-10 h-10 md:w-11 md:h-11 object-contain"
             />
-            <div className="flex flex-col">
-              <span className="font-heading text-xl md:text-2xl font-bold text-primary leading-tight tracking-tight">
+            <span className="flex flex-col leading-none">
+              <span className="font-heading text-[22px] md:text-2xl font-medium text-neutral-900 tracking-tight">
                 Culinarium
               </span>
-              <span className="text-[10px] md:text-xs text-neutral-400 font-medium tracking-[0.04em] uppercase -mt-0.5 pl-[2px]">
-                am Bau
-              </span>
-            </div>
+              <span className="text-[11px] text-neutral-500 mt-1">am Bau</span>
+            </span>
           </Link>
-
-          <div className="flex items-center gap-2 sm:gap-4">
-            <a
-              href={`tel:${PHONE_TEL}`}
-              className="hidden sm:flex items-center gap-2 text-sm font-bold text-ink/80 hover:text-paprika transition-colors"
-            >
-              <Phone className="h-4 w-4 text-paprika" />
-              {PHONE_DISPLAY}
+          <div className="flex items-center gap-2 sm:gap-6">
+            <a href={`tel:${PHONE_TEL}`} className="hidden sm:block py-3 text-[15px] text-neutral-900">
+              <span className="c-link">{PHONE_DISPLAY}</span>
             </a>
-            <Link
-              href="/baustellen-catering#anfrage"
-              className="rounded-full bg-paprika hover:bg-paprika-dark px-4 sm:px-5 py-2.5 text-sm font-bold text-paper transition-colors whitespace-nowrap"
-            >
+            <Link href="/baustellen-catering#anfrage" className="c-btn">
               <span className="sm:hidden">Anfragen</span>
               <span className="hidden sm:inline">Bedarf anfragen</span>
             </Link>
@@ -132,183 +124,137 @@ export default function CateringSpeisekartePage() {
         </div>
       </header>
 
-      {/* ===== Intro ===== */}
-      <section className="border-b border-ink/8 bg-paper-deep/40">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
-          <Link
-            href="/baustellen-catering"
-            className="inline-flex items-center gap-2 text-sm font-bold text-ink-soft hover:text-paprika transition-colors"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Zurück zum Baustellen-Catering
+      <main id="inhalt">
+        {/* ===== Einstieg mit Sprungmarken ===== */}
+        <section className="c-wrap pt-10 md:pt-14 pb-12 md:pb-16">
+          <Link href="/baustellen-catering" className="inline-flex items-center gap-2 text-base text-neutral-900 py-2">
+            <ArrowLeft className="h-4 w-4" aria-hidden />
+            <span className="c-link">Zurück zum Baustellen-Catering</span>
           </Link>
-          <span className="mt-6 block text-base text-ink-soft">
-            Speisekarte
-          </span>
-          <h1 className="font-display mt-3 text-4xl sm:text-5xl font-semibold leading-tight">
-            Die ganze Auswahl für die Baustelle
-          </h1>
-          <p className="mt-4 max-w-2xl text-lg text-ink-soft">
-            Von Kaffee &amp; Brötchen morgens über Currywurst &amp; Burger mittags bis zur
-            warmen Kantinenküche – alles frisch zubereitet und direkt zu euch geliefert.
-          </p>
-
-          {/* Sprungmarken */}
-          <nav className="mt-7 flex flex-wrap gap-2">
-            <a
-              href="#sets"
-              className="inline-flex items-center gap-2 rounded-full border border-paprika-dark/40 bg-paper px-4 py-2 text-sm font-bold text-paprika-dark hover:bg-paprika hover:text-paper transition-colors"
-            >
-              <Package className="h-4 w-4" />
-              Menüs &amp; Sets
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-6 mt-6">
+            <h1 className="lg:col-span-7 font-heading text-[34px] leading-[1.08] md:text-[52px] md:leading-[1.04] text-neutral-900">
+              Speisekarte für die Baustelle
+            </h1>
+            <p className="lg:col-span-5 text-lg md:text-xl leading-relaxed text-neutral-700 lg:pt-2">
+              Von Kaffee &amp; Brötchen morgens über Currywurst &amp; Burger mittags bis zur warmen
+              Kantinenküche – alles frisch zubereitet und direkt zu euch geliefert.
+            </p>
+          </div>
+          <nav className="mt-10 flex flex-wrap gap-x-8 gap-y-1 border-t border-neutral-300 pt-4" aria-label="Abschnitte der Speisekarte">
+            <a href="#sets" className="py-2 text-base text-neutral-900">
+              <span className="c-link">Menüs &amp; Sets</span>
             </a>
-            {GROUPS.map(({ id, label, icon: Icon }) => (
-              <a
-                key={id}
-                href={`#${id}`}
-                className="inline-flex items-center gap-2 rounded-full border border-ink/10 bg-paper px-4 py-2 text-sm font-bold text-ink/80 hover:border-paprika hover:text-paprika transition-colors"
-              >
-                <Icon className="h-4 w-4 text-paprika" />
-                {label}
+            {GROUPS.map(({ id, label }) => (
+              <a key={id} href={`#${id}`} className="py-2 text-base text-neutral-900">
+                <span className="c-link">{label}</span>
               </a>
             ))}
           </nav>
-        </div>
-      </section>
+        </section>
 
-      {/* ===== Menüs & Sets ===== */}
-      <section id="sets" className="scroll-mt-20 py-14 sm:py-20 bg-paper-deep/30">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="flex items-start gap-4">
-            <div className="hidden sm:flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-paprika/10">
-              <Package className="h-6 w-6 text-paprika" />
-            </div>
-            <div>
-              <span className="text-base text-ink-soft">
-                Menüs &amp; Sets
-              </span>
-              <h2 className="font-display mt-2 text-3xl sm:text-4xl font-semibold">Im Set sparen</h2>
-              <p className="mt-2 max-w-2xl text-sm text-ink-soft">
-                Beliebte Kombinationen – immer günstiger als einzeln. Ideal für die
-                Sammelbestellung der ganzen Kolonne.
+        {/* ===== Menüs & Sets ===== */}
+        <section id="sets" className="scroll-mt-24 bg-warm-100 py-16 md:py-24">
+          <div className="c-wrap">
+            <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10 md:mb-14">
+              <h2 className={H2}>Menüs und Sets: im Set sparen</h2>
+              <p className="text-base text-neutral-700 max-w-sm">
+                Beliebte Kombinationen – immer günstiger als einzeln. Ideal für die Sammelbestellung der ganzen
+                Kolonne.
               </p>
             </div>
-          </div>
-
-          <div className="mt-9 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {SETS.map(({ name, items, price, old, img }) => (
-              <div
-                key={name}
-                className="group flex flex-col overflow-hidden rounded-2xl bg-paper border border-ink/8 hover:border-paprika hover:-translate-y-1 hover:shadow-xl hover:shadow-ink/10 transition-all"
-              >
-                <div className="relative aspect-[16/10] w-full overflow-hidden">
-                  <Image
-                    src={img}
-                    alt={items}
-                    fill
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 380px"
-                    className="object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                  <span className="absolute top-3 right-3 z-10 rounded-full bg-ink/85 px-3 py-1 text-xs font-bold text-paper backdrop-blur-sm">
-                    Set-Preis
-                  </span>
-                </div>
-                <div className="flex flex-1 flex-col p-5">
-                  <div className="font-display text-xl font-semibold text-brand leading-tight">{name}</div>
-                  <p className="mt-1.5 text-sm text-ink-soft leading-snug">{items}</p>
-                  <div className="mt-auto flex items-baseline gap-2 pt-3">
-                    <span className="font-display text-2xl font-semibold text-paprika">{price}</span>
-                    <span className="text-sm text-ink-soft line-through">{old}</span>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ===== Kategorien ===== */}
-      {GROUPS.map(({ id, label, title, sub, icon: Icon, items }) => (
-        <section key={id} id={id} className="scroll-mt-20 py-14 sm:py-20 odd:bg-paper even:bg-paper-deep/30">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6">
-            <div className="flex items-start gap-4">
-              <div className="hidden sm:flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-paprika/10">
-                <Icon className="h-6 w-6 text-paprika" />
-              </div>
-              <div>
-                <span className="text-base text-ink-soft">
-                  {label}
-                </span>
-                <h2 className="font-display mt-2 text-3xl sm:text-4xl font-semibold">{title}</h2>
-                <p className="mt-2 max-w-2xl text-sm text-ink-soft">{sub}</p>
-              </div>
-            </div>
-
-            <div className="mt-9 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
-              {items.map(({ name, price, img, tag }) => (
-                <div
-                  key={name}
-                  className="group rounded-2xl bg-paper border border-ink/8 overflow-hidden hover:border-paprika hover:-translate-y-1 hover:shadow-xl hover:shadow-ink/10 transition-all"
-                >
-                  <div className="relative aspect-[4/3]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-12">
+              {SETS.map(({ name, items, price, old, img }) => (
+                <div key={name}>
+                  <div className="c-photo aspect-[4/3]">
                     <Image
                       src={img}
-                      alt={name}
+                      alt={items}
                       fill
-                      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                      className="object-cover transition-transform duration-500 group-hover:scale-105"
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 384px"
+                      className="object-cover"
                     />
-                    <span className="absolute top-2 right-2 font-display text-base font-semibold text-paper bg-paprika px-2.5 py-0.5 rounded-lg shadow-md">
-                      {price}
+                  </div>
+                  <h3 className="font-heading text-[22px] md:text-2xl leading-snug text-neutral-900 mt-5">{name}</h3>
+                  <p className="text-base text-neutral-700 mt-1">{items}</p>
+                  <p className="mt-3 flex items-baseline gap-3 tabular-nums">
+                    <span className="text-xl font-medium text-primary">{price}</span>
+                    <span className="text-base text-neutral-600">
+                      <span className="sr-only">statt einzeln </span>
+                      <s>{old}</s>
                     </span>
-                    {tag && (
-                      <span className="absolute top-2 left-2 rounded-md bg-accent/90 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-paper shadow">
-                        {tag}
-                      </span>
-                    )}
-                  </div>
-                  <div className="p-4">
-                    <div className="font-bold text-ink leading-snug">{name}</div>
-                  </div>
+                  </p>
                 </div>
               ))}
             </div>
           </div>
         </section>
-      ))}
 
-      {/* ===== Abschluss-CTA ===== */}
-      <section className="py-16 sm:py-20 bg-brand text-paper">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center">
-          <h2 className="font-display text-3xl sm:text-4xl font-semibold">
-            Hunger gemacht? Dann holen wir euch ab.
-          </h2>
-          <p className="mt-4 text-lg text-paper/80">
-            Sagt uns, wie viele ihr seid und wo gebaut wird – wir machen euch ein faires
-            Angebot mit Sammelbestellung und Sammelrechnung.
-          </p>
-          <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
-            <Link
-              href="/baustellen-catering#anfrage"
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-ember px-7 py-3.5 text-base font-bold text-ink hover:brightness-105 transition"
-            >
-              Bedarf anfragen
-              <ArrowRight className="h-5 w-5" />
-            </Link>
-            <a
-              href={`tel:${PHONE_TEL}`}
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-paper/30 px-7 py-3.5 text-base font-bold text-paper hover:bg-paper/10 transition"
-            >
-              <Phone className="h-5 w-5" />
-              {PHONE_DISPLAY}
-            </a>
+        {/* ===== Kategorien ===== */}
+        {GROUPS.map(({ id, label, title, sub, items }) => (
+          <section key={id} id={id} className="scroll-mt-24 py-16 md:py-24 even:bg-warm-100">
+            <div className="c-wrap">
+              <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10 md:mb-14">
+                <h2 className={H2}>
+                  {label}: {title}
+                </h2>
+                <p className="text-base text-neutral-700 max-w-sm">{sub}</p>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-3 md:gap-x-6 gap-y-10">
+                {items.map(({ name, price, img, tag }) => (
+                  <div key={name}>
+                    <div className="c-photo aspect-[4/3]">
+                      <Image
+                        src={img}
+                        alt={name}
+                        fill
+                        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 282px"
+                        className="object-cover"
+                      />
+                    </div>
+                    <h3 className="font-sans text-base md:text-lg font-medium leading-snug tracking-normal text-neutral-900 mt-4">
+                      {name}
+                    </h3>
+                    <p className="text-base tabular-nums text-neutral-700 mt-1">
+                      {price}
+                      {tag && <span className="text-accent"> · {tag}</span>}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        ))}
+
+        {/* ===== Schluss: das eine Markenband ===== */}
+        <section className="bg-brand py-20 md:py-28">
+          <div className="c-wrap grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-8 lg:items-end">
+            <h2 className="lg:col-span-7 font-heading text-[34px] leading-[1.08] md:text-[52px] md:leading-[1.04] text-warm-50">
+              Hunger gemacht? Dann fragt uns an.
+            </h2>
+            <div className="lg:col-span-5">
+              <p className="text-lg leading-relaxed text-warm-100">
+                Sagt uns, wie viele ihr seid und wo gebaut wird – wir machen euch ein faires Angebot mit
+                Sammelbestellung und Sammelrechnung.
+              </p>
+              <div className="mt-6 flex flex-col sm:flex-row sm:items-center gap-x-6 gap-y-3">
+                <Link href="/baustellen-catering#anfrage" className="c-btn c-btn--light">
+                  Bedarf anfragen
+                  <ArrowRight className="h-4 w-4" aria-hidden />
+                </Link>
+                <a href={`tel:${PHONE_TEL}`} className="py-2 text-base text-warm-50">
+                  <span className="c-link">{PHONE_DISPLAY}</span>
+                </a>
+              </div>
+              <p className="mt-6 text-sm text-warm-100">
+                Richtpreise inkl. MwSt. – finale Preise, Mengen &amp; Mengenrabatte stimmen wir individuell mit
+                euch ab.
+              </p>
+            </div>
           </div>
-          <p className="mt-6 text-xs text-paper/60">
-            Richtpreise inkl. MwSt. – finale Preise, Mengen &amp; Mengenrabatte stimmen wir
-            individuell mit euch ab.
-          </p>
-        </div>
-      </section>
+        </section>
+      </main>
+
+      <Footer />
     </div>
   );
 }
