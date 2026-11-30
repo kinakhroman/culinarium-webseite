@@ -50,3 +50,4 @@ agent/.env
 # claude skills
 .agents/
 nanobanana-output/
+.taste-skill/

@@ -5,215 +5,173 @@ import Image from "next/image";
 import { useSession, signOut } from "next-auth/react";
 import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
-import { Menu, X, ShoppingCart, User, LogOut } from "lucide-react";
+import { Menu, X, User, LogOut } from "lucide-react";
 import { NAV_ITEMS, CUSTOMER_LOGIN_ENABLED } from "@/lib/constants";
 
 export function Header() {
   const { data: session } = useSession();
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
 
-  // Nach dem Login zur ausgangsseite zurück (z. B. Kasse), nicht zur Startseite
+  // Nach dem Login zur Ausgangsseite zurück (z. B. Kasse), nicht zur Startseite
   const loginHref =
     pathname && !pathname.startsWith("/login") && !pathname.startsWith("/registrierung")
       ? `/login?callbackUrl=${encodeURIComponent(pathname)}`
       : "/login";
 
+  // Menü schließt beim Seitenwechsel; offen bleibt die Seite dahinter stehen.
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    setMobileOpen(false);
+  }, [pathname]);
+  useEffect(() => {
+    document.body.style.overflow = mobileOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [mobileOpen]);
+
+  const isActive = (href: string) => pathname === href || pathname?.startsWith(`${href}/`);
 
   return (
-    <header
-      className={`sticky top-0 z-50 transition-all duration-500 ${
-        scrolled
-          ? "bg-white/90 backdrop-blur-xl shadow-lg shadow-primary/5 border-b border-neutral-100"
-          : "bg-white/70 backdrop-blur-md border-b border-transparent"
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 md:h-20">
-          {/* Logo */}
-          <Link href="/" className="flex items-center gap-3 shrink-0 group">
-            <Image
-              src="/images/logo-emblem.png"
-              alt="Culinarium am Biesenhorst"
-              width={48}
-              height={48}
-              priority
-              className="w-10 h-10 md:w-12 md:h-12 object-contain transition-transform duration-300 group-hover:scale-105"
-            />
-            <div className="flex flex-col">
-              <span className="font-heading text-xl md:text-2xl font-bold text-primary leading-tight tracking-tight">
-                Culinarium
-              </span>
-              <span className="text-[10px] md:text-xs text-neutral-400 font-medium tracking-[0.04em] uppercase -mt-0.5 pl-[2px]">
-                Berlin.de
-              </span>
-            </div>
-          </Link>
+    <header className="sticky top-0 z-50 bg-warm-50 border-b border-neutral-200">
+      <a
+        href="#inhalt"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-[60] focus:bg-neutral-900 focus:text-white focus:px-4 focus:py-2 focus:rounded-full"
+      >
+        Zum Inhalt springen
+      </a>
+      <div className="c-wrap flex items-center justify-between h-16 md:h-[72px]">
+        <Link href="/" className="flex items-center gap-3 shrink-0" aria-label="Culinarium am Biesenhorst, Startseite">
+          <Image
+            src="/images/logo-emblem.png"
+            alt=""
+            width={44}
+            height={44}
+            priority
+            className="w-10 h-10 md:w-11 md:h-11 object-contain"
+          />
+          <span className="flex flex-col leading-none">
+            <span className="font-heading text-[22px] md:text-2xl font-medium text-neutral-900 tracking-tight">
+              Culinarium
+            </span>
+            <span className="text-[11px] text-neutral-500 mt-1">am Biesenhorst</span>
+          </span>
+        </Link>
 
-          {/* Desktop Nav */}
-          <nav className="hidden lg:flex items-center gap-0.5">
+        <nav className="hidden lg:flex items-center gap-8" aria-label="Hauptmenü">
+          {NAV_ITEMS.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={isActive(item.href) ? "page" : undefined}
+              className="text-[15px] text-neutral-700 hover:text-neutral-900 py-3"
+            >
+              <span className={`c-link ${isActive(item.href) ? "c-link--on text-neutral-900" : ""}`}>
+                {item.label}
+              </span>
+            </Link>
+          ))}
+        </nav>
+
+        <div className="hidden lg:flex items-center gap-2">
+          {session?.user ? (
+            <>
+              {session.user.role === "ADMIN" && (
+                <Link href="/admin" className="px-3 py-3 text-[15px] text-neutral-700 hover:text-neutral-900">
+                  <span className="c-link">Admin</span>
+                </Link>
+              )}
+              <Link
+                href="/konto"
+                aria-label="Mein Konto"
+                className="p-3 text-neutral-600 hover:text-neutral-900 rounded-full transition-colors"
+              >
+                <User className="h-5 w-5" />
+              </Link>
+              <button
+                onClick={() => signOut()}
+                aria-label="Abmelden"
+                className="p-3 text-neutral-600 hover:text-primary rounded-full transition-colors"
+              >
+                <LogOut className="h-5 w-5" />
+              </button>
+            </>
+          ) : !CUSTOMER_LOGIN_ENABLED ? null : (
+            <Link href={loginHref} className="px-3 py-3 text-[15px] text-neutral-700 hover:text-neutral-900">
+              <span className="c-link">Anmelden</span>
+            </Link>
+          )}
+          <Link href="/bestellen" className="c-btn ml-2">
+            Essen bestellen
+          </Link>
+        </div>
+
+        <button
+          onClick={() => setMobileOpen(!mobileOpen)}
+          aria-expanded={mobileOpen}
+          aria-controls="mobilmenue"
+          aria-label={mobileOpen ? "Menü schließen" : "Menü öffnen"}
+          className="lg:hidden -mr-2 p-3 text-neutral-900"
+        >
+          {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+        </button>
+      </div>
+
+      {mobileOpen && (
+        <div
+          id="mobilmenue"
+          className="lg:hidden fixed inset-x-0 top-16 md:top-[72px] bottom-0 bg-warm-50 overflow-y-auto border-t border-neutral-200"
+        >
+          <nav className="c-wrap py-6 flex flex-col" aria-label="Hauptmenü">
             {NAV_ITEMS.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className="relative px-3.5 py-2 text-sm font-medium text-neutral-500 hover:text-primary transition-colors duration-300 rounded-lg hover:bg-primary/5 group"
+                aria-current={isActive(item.href) ? "page" : undefined}
+                className="font-heading text-[28px] leading-tight text-neutral-900 py-3 border-b border-neutral-200"
               >
                 {item.label}
-                <span className="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-primary rounded-full transition-all duration-300 group-hover:w-3/4" />
               </Link>
             ))}
-          </nav>
-
-          {/* Desktop Actions */}
-          <div className="hidden lg:flex items-center gap-3">
-            <Link
-              href="/bestellen"
-              className="inline-flex items-center gap-2 bg-gradient-to-r from-primary to-primary-light text-white px-6 py-2.5 rounded-full text-sm font-semibold hover:shadow-lg hover:shadow-primary/25 transition-all duration-300 hover:-translate-y-0.5 shine"
-            >
-              <ShoppingCart className="h-4 w-4" />
-              Bestellen
+            <Link href="/bestellen" className="c-btn w-full mt-8">
+              Essen bestellen
             </Link>
-
             {session?.user ? (
-              <div className="flex items-center gap-1">
+              <div className="mt-6 flex flex-col gap-1 text-neutral-700">
+                <p className="text-sm text-neutral-500 py-2">
+                  Angemeldet als {session.user.name || session.user.email}
+                </p>
+                <Link href="/konto" className="py-3">
+                  Mein Konto
+                </Link>
                 {session.user.role === "ADMIN" && (
-                  <Link
-                    href="/admin"
-                    className="px-3 py-2 text-sm font-medium text-neutral-500 hover:text-primary rounded-lg hover:bg-primary/5 transition-colors"
-                  >
-                    Admin
+                  <Link href="/admin" className="py-3">
+                    Admin-Bereich
                   </Link>
                 )}
-                <Link
-                  href="/konto"
-                  className="p-2.5 text-neutral-400 hover:text-primary hover:bg-primary/5 rounded-full transition-all"
-                >
-                  <User className="h-5 w-5" />
-                </Link>
                 <button
-                  onClick={() => signOut()}
-                  className="p-2.5 text-neutral-300 hover:text-red-500 hover:bg-red-50 rounded-full transition-all"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    signOut({ callbackUrl: "/" });
+                  }}
+                  className="py-3 text-left text-primary"
                 >
-                  <LogOut className="h-4 w-4" />
+                  Abmelden
                 </button>
               </div>
             ) : !CUSTOMER_LOGIN_ENABLED ? null : (
-              <Link
-                href={loginHref}
-                className="px-5 py-2.5 text-sm font-medium text-primary border border-primary/30 rounded-full hover:bg-primary hover:text-white hover:border-primary transition-all duration-300"
-              >
-                Anmelden
-              </Link>
+              <div className="mt-4 grid grid-cols-2 gap-3">
+                <Link href={loginHref} className="c-btn c-btn--ghost">
+                  Anmelden
+                </Link>
+                <Link href="/registrierung" className="c-btn c-btn--ghost">
+                  Registrieren
+                </Link>
+              </div>
             )}
-          </div>
-
-          {/* Mobile Menu Button */}
-          <button
-            onClick={() => setMobileOpen(!mobileOpen)}
-            className="lg:hidden p-2.5 text-neutral-500 hover:text-primary hover:bg-primary/5 rounded-xl transition-all"
-          >
-            {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-          </button>
+          </nav>
         </div>
-      </div>
-
-      {/* Mobile Menu */}
-      <div
-        className={`lg:hidden transition-all duration-500 ease-in-out ${
-          mobileOpen
-            ? "max-h-[85vh] opacity-100 overflow-y-auto"
-            : "max-h-0 opacity-0 overflow-hidden"
-        }`}
-      >
-        <div className="bg-white/95 backdrop-blur-xl border-t border-neutral-100">
-          <div className="px-4 py-5 space-y-1">
-            {NAV_ITEMS.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className="block px-4 py-3 text-base font-medium text-neutral-600 hover:text-primary hover:bg-primary/5 rounded-xl transition-all"
-              >
-                {item.label}
-              </Link>
-            ))}
-            <div className="pt-4 mt-2 border-t border-neutral-100 space-y-2">
-              <Link
-                href="/bestellen"
-                onClick={() => setMobileOpen(false)}
-                className="flex items-center justify-center gap-2 w-full bg-gradient-to-r from-primary to-primary-light text-white px-5 py-3.5 rounded-2xl font-semibold shadow-lg shadow-primary/20"
-              >
-                <ShoppingCart className="h-4 w-4" />
-                Jetzt bestellen
-              </Link>
-              {session?.user ? (
-                <>
-                  <div className="flex items-center gap-3 px-4 py-3 bg-primary/5 rounded-xl">
-                    <div className="h-9 w-9 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                      <User className="h-4 w-4 text-primary" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-xs text-neutral-400 leading-tight">Angemeldet als</p>
-                      <p className="text-sm font-semibold text-neutral-800 truncate">
-                        {session.user.name || session.user.email}
-                      </p>
-                    </div>
-                  </div>
-                  <Link
-                    href="/konto"
-                    onClick={() => setMobileOpen(false)}
-                    className="block text-center px-3 py-3 text-neutral-600 hover:text-primary rounded-xl transition-all"
-                  >
-                    Mein Konto
-                  </Link>
-                  {session.user.role === "ADMIN" && (
-                    <Link
-                      href="/admin"
-                      onClick={() => setMobileOpen(false)}
-                      className="block text-center px-3 py-3 text-neutral-600 hover:text-primary rounded-xl transition-all"
-                    >
-                      Admin-Bereich
-                    </Link>
-                  )}
-                  <button
-                    onClick={() => {
-                      setMobileOpen(false);
-                      signOut({ callbackUrl: "/" });
-                    }}
-                    className="flex items-center justify-center gap-2 w-full px-4 py-3 text-red-600 border border-red-200 rounded-2xl font-medium hover:bg-red-50 transition-all"
-                  >
-                    <LogOut className="h-4 w-4" />
-                    Abmelden
-                  </button>
-                </>
-              ) : !CUSTOMER_LOGIN_ENABLED ? null : (
-                <div className="grid grid-cols-2 gap-2">
-                  <Link
-                    href={loginHref}
-                    onClick={() => setMobileOpen(false)}
-                    className="block text-center px-4 py-3 text-primary border border-primary/30 rounded-2xl font-medium hover:bg-primary/5 transition-all"
-                  >
-                    Anmelden
-                  </Link>
-                  <Link
-                    href="/registrierung"
-                    onClick={() => setMobileOpen(false)}
-                    className="block text-center px-4 py-3 bg-primary/10 text-primary rounded-2xl font-medium hover:bg-primary/15 transition-all"
-                  >
-                    Registrieren
-                  </Link>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
+      )}
     </header>
   );
 }

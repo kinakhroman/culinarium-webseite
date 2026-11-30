@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { getWeekPlanRows, listSavedWeeks } from "@/lib/menu-db";
 import { formatCurrency, formatWeekRange, DAYS_DE } from "@/lib/utils";
-import { UtensilsCrossed, CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
+import { UtensilsCrossed, ChevronLeft, ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
@@ -88,178 +88,119 @@ export default async function WochenplanPage({
   }
 
   const arrowBase =
-    "flex items-center justify-center w-11 h-11 rounded-full transition-colors shrink-0";
+    "flex items-center justify-center w-11 h-11 rounded-full border transition-colors shrink-0";
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      {/* Kopf */}
-      <div className="text-center mb-10">
-        <span className="text-primary font-semibold text-sm uppercase tracking-[0.2em]">
-          {label}
-        </span>
-        <h1 className="font-heading text-4xl md:text-5xl font-bold text-neutral-800 mt-2 mb-5">
-          Wochenplan
-        </h1>
-
-        {/* Wochen-Navigation: ← Datum → */}
-        <div className="flex items-center justify-center gap-3">
+    <div className="c-wrap py-12 md:py-16">
+      {/* Kopf: Überschrift links, Wochen-Navigation rechts */}
+      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-10 md:mb-14">
+        <div>
+          <p className="text-base text-neutral-600 mb-2">{label}</p>
+          <h1 className="font-heading text-[34px] leading-[1.08] md:text-[52px] md:leading-[1.04] text-neutral-900">
+            Wochenplan {formatWeekRange(weekStart)}
+          </h1>
+        </div>
+        <nav className="flex items-center gap-3" aria-label="Woche wechseln">
           {prevWeekISO ? (
             <Link
               href={`/wochenplan?week=${prevWeekISO}`}
               aria-label="Vorherige Woche"
-              className={`${arrowBase} bg-warm-100 text-primary hover:bg-primary hover:text-white`}
+              className={`${arrowBase} border-neutral-300 text-neutral-900 hover:bg-neutral-900 hover:border-neutral-900 hover:text-white`}
             >
-              <ChevronLeft className="h-6 w-6" />
+              <ChevronLeft className="h-5 w-5" />
             </Link>
           ) : (
-            <span className={`${arrowBase} text-neutral-200`} aria-hidden>
-              <ChevronLeft className="h-6 w-6" />
+            <span className={`${arrowBase} border-neutral-200 text-neutral-300`} aria-hidden>
+              <ChevronLeft className="h-5 w-5" />
             </span>
           )}
-
-          <div className="inline-flex items-center gap-2 text-neutral-600 bg-warm-100/70 px-5 py-2 rounded-full">
-            <CalendarDays className="h-4 w-4 text-primary" />
-            <span className="font-medium whitespace-nowrap">{formatWeekRange(weekStart)}</span>
-          </div>
-
           {nextWeekISO ? (
             <Link
               href={`/wochenplan?week=${nextWeekISO}`}
               aria-label="Nächste Woche"
-              className={`${arrowBase} bg-warm-100 text-primary hover:bg-primary hover:text-white`}
+              className={`${arrowBase} border-neutral-300 text-neutral-900 hover:bg-neutral-900 hover:border-neutral-900 hover:text-white`}
             >
-              <ChevronRight className="h-6 w-6" />
+              <ChevronRight className="h-5 w-5" />
             </Link>
           ) : (
-            <span className={`${arrowBase} text-neutral-200`} aria-hidden>
-              <ChevronRight className="h-6 w-6" />
+            <span className={`${arrowBase} border-neutral-200 text-neutral-300`} aria-hidden>
+              <ChevronRight className="h-5 w-5" />
             </span>
           )}
-        </div>
+        </nav>
       </div>
 
       {planItems.length > 0 ? (
-        <div className="space-y-8">
+        <div className="border-t border-neutral-300">
           {DAYS_DE.slice(0, 5).map((dayName, dayIndex) => {
             const items = planByDay[dayIndex] || [];
             const isToday = dayIndex === todayIdx;
             return (
               <section
                 key={dayIndex}
-                className={`rounded-3xl p-5 sm:p-7 transition-colors ${
-                  isToday
-                    ? "bg-gradient-to-br from-warm-50 to-secondary/10 ring-1 ring-secondary/40"
-                    : "bg-white ring-1 ring-neutral-100"
-                }`}
+                className="grid grid-cols-1 md:grid-cols-12 gap-x-6 gap-y-4 py-8 md:py-10 border-b border-neutral-300"
               >
-                {/* Tag-Kopf */}
-                <div className="flex items-center gap-4 mb-5">
-                  <div className="flex items-baseline gap-3">
-                    <h2 className="font-heading text-2xl font-bold text-neutral-800">
-                      {dayName}
-                    </h2>
-                    <span className="text-sm font-medium text-neutral-400">
-                      {dayDate(dayIndex)}
-                    </span>
-                    {isToday && (
-                      <span className="text-[10px] uppercase tracking-wider font-bold text-white bg-primary px-2.5 py-1 rounded-full">
-                        Heute
-                      </span>
-                    )}
-                  </div>
-                  <div className="flex-1 h-px bg-gradient-to-r from-neutral-200 to-transparent" />
+                <div className="md:col-span-3">
+                  <h2
+                    className={`font-heading text-2xl md:text-[28px] leading-tight ${
+                      isToday ? "text-primary" : "text-neutral-900"
+                    }`}
+                  >
+                    {isToday ? "Heute" : dayName}
+                  </h2>
+                  <p className="text-base text-neutral-600 mt-1">
+                    {isToday ? `${dayName}, ${dayDate(dayIndex)}` : dayDate(dayIndex)}
+                  </p>
                 </div>
 
-                {items.length > 0 ? (
-                  items.length === 1 ? (
-                    /* Ein Gericht: breites Banner, Bild links, Text rechts */
+                <div className="md:col-span-9 space-y-6">
+                  {items.length > 0 ? (
                     items.map((item, idx) => (
-                      <div
+                      <Link
                         key={idx}
-                        className="group flex flex-col sm:flex-row overflow-hidden rounded-2xl bg-white border border-neutral-100 shadow-[0_1px_4px_rgba(0,0,0,0.04)] hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300"
+                        href="/bestellen?kategorie=wochenmenue"
+                        className="c-card grid! grid-cols-[7.5rem_1fr] sm:grid-cols-[15rem_1fr] gap-x-4 sm:gap-x-6 items-center"
                       >
-                        <div className="relative w-full h-60 sm:h-72 sm:w-[42%] lg:w-[44%] shrink-0 bg-warm-100 flex items-center justify-center">
+                        <div className="c-photo aspect-[4/3] flex items-center justify-center">
                           {item.imageUrl ? (
                             <Image
                               src={item.imageUrl}
                               alt={item.name}
                               fill
                               unoptimized
-                              sizes="(max-width: 640px) 100vw, 480px"
-                              className="object-cover group-hover:scale-105 transition-transform duration-500"
+                              sizes="(max-width: 640px) 120px, 240px"
+                              className="object-cover"
                             />
                           ) : (
-                            <UtensilsCrossed className="h-14 w-14 text-primary/25" />
+                            <UtensilsCrossed className="h-8 w-8 text-neutral-300" aria-hidden />
                           )}
                         </div>
-                        <div className="flex flex-col justify-center min-w-0 flex-1 p-6 sm:p-8">
-                          <h3 className="font-heading text-2xl sm:text-3xl font-bold text-neutral-800 leading-snug">
+                        <div className="min-w-0">
+                          <h3 className="font-sans text-lg md:text-[22px] font-medium leading-snug tracking-normal text-neutral-900">
                             {item.name}
                           </h3>
-                          {item.note && (
-                            <p className="text-base text-neutral-400 mt-2">{item.note}</p>
-                          )}
-                          <span className="mt-4 text-3xl font-bold text-primary">
-                            {formatCurrency(item.price)}
-                          </span>
+                          {item.note && <p className="text-base text-neutral-600 mt-1">{item.note}</p>}
+                          <p className="text-lg tabular-nums text-neutral-900 mt-2">{formatCurrency(item.price)}</p>
                         </div>
-                      </div>
+                      </Link>
                     ))
                   ) : (
-                    /* Mehrere Gerichte: Karten mit großem Bild oben */
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                      {items.map((item, idx) => (
-                        <div
-                          key={idx}
-                          className="group flex flex-col overflow-hidden rounded-2xl bg-white border border-neutral-100 shadow-[0_1px_4px_rgba(0,0,0,0.04)] hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300"
-                        >
-                          <div className="relative w-full aspect-[16/10] bg-warm-100 flex items-center justify-center">
-                            {item.imageUrl ? (
-                              <Image
-                                src={item.imageUrl}
-                                alt={item.name}
-                                fill
-                                unoptimized
-                                sizes="(max-width: 640px) 100vw, 50vw"
-                                className="object-cover group-hover:scale-105 transition-transform duration-500"
-                              />
-                            ) : (
-                              <UtensilsCrossed className="h-12 w-12 text-primary/25" />
-                            )}
-                          </div>
-                          <div className="flex flex-1 flex-col p-5">
-                            <h3 className="font-heading text-xl font-bold text-neutral-800 leading-snug">
-                              {item.name}
-                            </h3>
-                            {item.note && (
-                              <p className="text-sm text-neutral-400 mt-1.5">{item.note}</p>
-                            )}
-                            <span className="mt-auto pt-3 text-2xl font-bold text-primary">
-                              {formatCurrency(item.price)}
-                            </span>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )
-                ) : (
-                  <p className="text-neutral-400 text-sm italic pl-1">
-                    Menü folgt in Kürze.
-                  </p>
-                )}
+                    <p className="text-base text-neutral-600">Das Menü für diesen Tag folgt in Kürze.</p>
+                  )}
+                </div>
               </section>
             );
           })}
+          <div className="pt-10">
+            <Link href="/bestellen?kategorie=wochenmenue" className="c-btn">
+              Aus dem Wochenmenü bestellen
+            </Link>
+          </div>
         </div>
       ) : (
-        <div className="text-center py-16 bg-warm-50 rounded-3xl max-w-xl mx-auto">
-          <CalendarDays className="h-16 w-16 text-neutral-300 mx-auto mb-4" />
-          <h3 className="font-heading text-xl font-semibold text-neutral-600 mb-2">
-            Kein Wochenplan verfügbar
-          </h3>
-          <p className="text-neutral-400">
-            Für diese Woche wurde noch kein Menü veröffentlicht.
-          </p>
+        <div className="border-t border-neutral-300 pt-10 max-w-xl">
+          <h2 className="font-heading text-2xl text-neutral-900 mb-2">Kein Wochenplan verfügbar</h2>
+          <p className="text-base text-neutral-600">Für diese Woche wurde noch kein Menü veröffentlicht.</p>
         </div>
       )}
     </div>

@@ -10,7 +10,7 @@ export default function PublicLayout({
   return (
     <>
       <Header />
-      <main className="min-h-screen relative z-[2]">{children}</main>
+      <main id="inhalt" className="min-h-screen">{children}</main>
       <Footer />
       <div className="lg:hidden h-20" aria-hidden />
       <MobileOrderBar />

@@ -33,12 +33,11 @@ export const SOCIAL_LINKS = {
 };
 
 export const NAV_ITEMS = [
-  { label: "Startseite", href: "/" },
-  { label: "Speisekarte", href: "/speisekarte" },
-  { label: "Tagesangebot", href: "/tagesangebot" },
+  // Startseite = Logo, Bestellen = Knopf rechts: beide stehen nicht noch einmal als Wort im Menü.
   { label: "Wochenplan", href: "/wochenplan" },
-  { label: "Bestellen", href: "/bestellen" },
-  { label: "Baustellen-Catering", href: "/baustellen-catering" },
+  { label: "Tagesangebot", href: "/tagesangebot" },
+  { label: "Speisekarte", href: "/speisekarte" },
+  { label: "Catering", href: "/baustellen-catering" },
   { label: "Über uns", href: "/ueber-uns" },
   { label: "Kontakt", href: "/kontakt" },
 ] as const;
