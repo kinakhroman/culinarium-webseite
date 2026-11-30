@@ -34,7 +34,7 @@ export default async function SpeisekartePage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <div className="text-center mb-12">
-        <span className="text-primary font-semibold text-sm uppercase tracking-wider">
+        <span className="block text-base text-neutral-600">
           Unsere Küche
         </span>
         <h1 className="font-heading text-4xl md:text-5xl font-bold text-neutral-800 mt-2 mb-4">
@@ -83,17 +83,17 @@ export default async function SpeisekartePage() {
                         </h3>
                         <div className="flex gap-1.5 mt-0.5">
                           {item.isVegetarian && (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-green-700 bg-green-100 px-1.5 py-0.5 rounded">
+                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-green-700 bg-green-100 px-1.5 py-0.5 rounded">
                               <Leaf className="h-3 w-3" /> Vegetarisch
                             </span>
                           )}
                           {item.isVegan && (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-green-800 bg-green-200 px-1.5 py-0.5 rounded">
+                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-green-800 bg-green-200 px-1.5 py-0.5 rounded">
                               <Leaf className="h-3 w-3" /> Vegan
                             </span>
                           )}
                           {item.isGlutenFree && (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded">
+                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded">
                               <WheatOff className="h-3 w-3" /> Glutenfrei
                             </span>
                           )}

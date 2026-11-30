@@ -40,7 +40,7 @@ export default function KontaktPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <div className="text-center mb-12">
-        <span className="text-primary font-semibold text-sm uppercase tracking-wider">
+        <span className="block text-base text-neutral-600">
           Kontakt
         </span>
         <h1 className="font-heading text-4xl md:text-5xl font-bold text-neutral-800 mt-2 mb-4">
@@ -57,7 +57,7 @@ export default function KontaktPage() {
                 <MapPin className="h-6 w-6 text-primary" />
               </div>
               <div>
-                <h3 className="font-semibold text-neutral-800 mb-1">Adresse</h3>
+                <h2 className="font-semibold text-neutral-800 mb-1">Adresse</h2>
                 <p className="text-neutral-600">
                   Am alten Flugplatz 100<br />10318 Berlin
                 </p>
@@ -68,7 +68,7 @@ export default function KontaktPage() {
                 <Phone className="h-6 w-6 text-primary" />
               </div>
               <div>
-                <h3 className="font-semibold text-neutral-800 mb-1">Telefon</h3>
+                <h2 className="font-semibold text-neutral-800 mb-1">Telefon</h2>
                 <p className="text-neutral-600">030 56553364</p>
               </div>
             </div>
@@ -77,17 +77,17 @@ export default function KontaktPage() {
                 <Mail className="h-6 w-6 text-primary" />
               </div>
               <div>
-                <h3 className="font-semibold text-neutral-800 mb-1">E-Mail</h3>
+                <h2 className="font-semibold text-neutral-800 mb-1">E-Mail</h2>
                 <p className="text-neutral-600">info@culinarium-berlin.de</p>
               </div>
             </div>
           </div>
 
           <div className="bg-warm-50 rounded-2xl p-6">
-            <h3 className="font-heading text-lg font-semibold text-neutral-800 mb-4 flex items-center gap-2">
+            <h2 className="font-heading text-lg font-semibold text-neutral-800 mb-4 flex items-center gap-2">
               <Clock className="h-5 w-5 text-primary" />
               Öffnungszeiten
-            </h3>
+            </h2>
             <ul className="space-y-2">
               {DAYS_DE.slice(0, 5).map((day) => (
                 <li key={day} className="flex justify-between text-sm">
@@ -116,9 +116,9 @@ export default function KontaktPage() {
               <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Send className="h-8 w-8 text-green-600" />
               </div>
-              <h3 className="font-heading text-xl font-semibold text-neutral-800 mb-2">
+              <h2 className="font-heading text-xl font-semibold text-neutral-800 mb-2">
                 Nachricht gesendet!
-              </h3>
+              </h2>
               <p className="text-neutral-500">
                 Vielen Dank. Wir melden uns schnellstmöglich bei Ihnen.
               </p>

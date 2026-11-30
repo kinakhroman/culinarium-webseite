@@ -29,7 +29,7 @@ export default async function BewertungenPage() {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <div className="text-center mb-12">
-        <span className="text-primary font-semibold text-sm uppercase tracking-wider">
+        <span className="block text-base text-neutral-600">
           Feedback
         </span>
         <h1 className="font-heading text-4xl md:text-5xl font-bold text-neutral-800 mt-2 mb-4">
@@ -85,7 +85,7 @@ export default async function BewertungenPage() {
                 </div>
               </div>
               {review.title && (
-                <h3 className="font-semibold text-neutral-800 mb-1">{review.title}</h3>
+                <h2 className="font-semibold text-neutral-800 mb-1">{review.title}</h2>
               )}
               <p className="text-neutral-600">{review.comment}</p>
             </div>
@@ -94,9 +94,9 @@ export default async function BewertungenPage() {
       ) : (
         <div className="text-center py-16 bg-warm-50 rounded-2xl">
           <MessageSquare className="h-16 w-16 text-neutral-300 mx-auto mb-4" />
-          <h3 className="font-heading text-xl font-semibold text-neutral-600 mb-2">
+          <h2 className="font-heading text-xl font-semibold text-neutral-600 mb-2">
             Noch keine Bewertungen
-          </h3>
+          </h2>
           <p className="text-neutral-400">
             Seien Sie der Erste, der eine Bewertung hinterlässt!
           </p>

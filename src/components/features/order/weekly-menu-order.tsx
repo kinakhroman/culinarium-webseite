@@ -71,9 +71,9 @@ export default function WeeklyMenuOrder() {
     return (
       <div className="text-center py-16 bg-warm-50 rounded-3xl max-w-xl mx-auto">
         <CalendarDays className="h-14 w-14 text-neutral-300 mx-auto mb-4" />
-        <h3 className="font-heading text-xl font-semibold text-neutral-600 mb-2">
+        <h2 className="font-heading text-xl font-semibold text-neutral-600 mb-2">
           Aktuell kein Wochenmenü
-        </h3>
+        </h2>
         <p className="text-neutral-400">
           Für diese und die kommende Woche ist noch kein Menü hinterlegt.
         </p>
@@ -110,14 +110,14 @@ export default function WeeklyMenuOrder() {
                 >
                   {/* Tag-Kopf */}
                   <div className="flex items-center gap-3 mb-4">
-                    <h3 className="font-heading text-xl font-bold text-neutral-800">
+                    <h2 className="font-heading text-xl font-bold text-neutral-800">
                       {day.dayName}
-                    </h3>
+                    </h2>
                     <span className="text-sm font-medium text-neutral-400">
                       {formatDayDate(day.date)}
                     </span>
                     {day.isToday && (
-                      <span className="text-[10px] uppercase tracking-wider font-bold text-white bg-primary px-2.5 py-1 rounded-full">
+                      <span className="text-xs font-medium text-white bg-primary px-2.5 py-1 rounded-full">
                         Heute
                       </span>
                     )}

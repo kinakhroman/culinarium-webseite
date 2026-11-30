@@ -41,7 +41,7 @@ export default async function TagesangebotPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <div className="text-center mb-12">
-        <span className="text-primary font-semibold text-sm uppercase tracking-[0.2em]">
+        <span className="block text-base text-neutral-600">
           Heute empfohlen
         </span>
         <h1 className="font-heading text-4xl md:text-5xl font-bold text-neutral-800 mt-2 mb-4">
@@ -88,9 +88,9 @@ export default async function TagesangebotPage() {
                 </div>
               </div>
               <div className="p-6">
-                <h3 className="font-heading text-2xl font-bold text-neutral-800 mb-1">
+                <h2 className="font-heading text-2xl font-bold text-neutral-800 mb-1">
                   {dish.name}
-                </h3>
+                </h2>
                 {dish.note && (
                   <p className="text-sm text-neutral-500 italic mb-4">{dish.note}</p>
                 )}
@@ -112,9 +112,9 @@ export default async function TagesangebotPage() {
       ) : (
         <div className="text-center py-16 bg-warm-50 rounded-2xl max-w-xl mx-auto">
           <UtensilsCrossed className="h-16 w-16 text-neutral-300 mx-auto mb-4" />
-          <h3 className="font-heading text-xl font-semibold text-neutral-600 mb-2">
+          <h2 className="font-heading text-xl font-semibold text-neutral-600 mb-2">
             Heute kein Mittagstisch
-          </h3>
+          </h2>
           <p className="text-neutral-400 mb-6">
             Am Wochenende haben wir geschlossen. Schauen Sie sich unseren Wochenplan
             oder die reguläre Speisekarte an.

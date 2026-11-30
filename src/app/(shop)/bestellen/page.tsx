@@ -189,9 +189,9 @@ export default function BestellenPage() {
               </div>
               <div className="p-5">
                 <span className="text-xs text-neutral-400">{item.category.name}</span>
-                <h3 className="font-heading text-lg font-bold text-neutral-800 mt-0.5">
+                <h2 className="font-heading text-lg font-bold text-neutral-800 mt-0.5">
                   {item.name}
-                </h3>
+                </h2>
                 <p className="text-sm text-neutral-500 mt-1 mb-4 line-clamp-2">
                   {item.description}
                 </p>
