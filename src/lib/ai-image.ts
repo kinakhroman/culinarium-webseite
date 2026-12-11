@@ -17,8 +17,22 @@
 import { writeFileSync, existsSync, mkdirSync } from "fs";
 import { join } from "path";
 
-const STYLE =
-  "professional appetizing food photography, overhead 45-degree angle, served on a rustic ceramic plate on a dark wooden table, warm natural daylight, shallow depth of field, high detail, mouthwatering, no text, square 1:1 composition";
+/**
+ * Bildstil seit 11.12.2026: wie ein Handyfoto aus der Kantine statt Studio-Optik
+ * (dunkles Holz, Rustikalteller und Inszenierung wirkten nach KI). Weißer
+ * Kantinenteller, grauer Tisch, Tageslicht, ehrliche Portion.
+ */
+function dishPrompt(dishNameGerman: string): string {
+  return (
+    `Unstaged documentary photograph of a real German canteen lunch: the dish "${dishNameGerman}" ` +
+    "exactly as named, nothing added, served on a plain white porcelain canteen plate (a soup or stew in a plain white " +
+    "porcelain soup bowl on a saucer) standing on a light grey laminate table, stainless steel cutlery beside it. " +
+    "Taken by a cook with a phone from a natural seated angle, soft daylight from a window on the left, neutral colours, " +
+    "generous home-style portion that looks freshly cooked and appetising: roasted, baked or fried food golden brown, " +
+    "sauces glossy, vegetables with colour. The whole plate visible and centred with some table around it. " +
+    "No steam effects, no dark moody background, no rustic wooden board, no scattered herbs, no text, no logo."
+  );
+}
 
 const GEMINI_MODEL = "gemini-2.5-flash-image";
 
@@ -63,7 +77,9 @@ async function geminiImage(prompt: string): Promise<ProviderResult> {
 
 /** Ein einzelner OpenAI-Bildaufruf mit einem bestimmten Modell. */
 async function openaiCall(key: string, model: string, prompt: string) {
-  const body: Record<string, unknown> = { model, prompt, n: 1, size: "1024x1024" };
+  // Querformat für die GPT-Bildmodelle: der Teller bleibt im breiten Fotofeld des Aushangs ganz sichtbar.
+  const size = model.startsWith("dall-e") ? "1024x1024" : "1536x1024";
+  const body: Record<string, unknown> = { model, prompt, n: 1, size };
   if (model.startsWith("dall-e")) {
     body.response_format = "b64_json";
     body.quality = "standard";
@@ -165,7 +181,7 @@ export async function generateDishPhoto(
     return { ok: false, error: "Kein Bild-Anbieter konfiguriert (GEMINI_API_KEY / OPENAI_API_KEY)" };
   }
 
-  const prompt = `${dishNameGerman} (German canteen lunch dish), ${STYLE}`;
+  const prompt = dishPrompt(dishNameGerman);
   const errors: string[] = [];
 
   try {
