@@ -11,20 +11,18 @@ const FORMATS = {
   web: { w: 1200, h: 630 },
   square: { w: 1080, h: 1080 },
   story: { w: 1080, h: 1920 },
-  print: { w: 1240, h: 1754 },
+  // A4 mit 300 dpi. Mit 1240×1754 (150 dpi) wirkten Fotos und Schrift im Ausdruck unscharf.
+  print: { w: 2480, h: 3508 },
   // Kleineres, leichteres Format für E-Mail (lädt zuverlässig in Outlook;
   // 1080px war ~1,5 MB/4 s und wurde von Mail-Clients abgebrochen).
   mail: { w: 760, h: 760 },
 } as const;
 
 const PAPER = "#F8F1E7";
-const CARD = "#FFFFFF";
+const SURFACE = "#F0E5D4";
 const INK = "#221A12";
 const INK_SOFT = "#7A6A56";
-const BRAND = "#4A2410";
-const BRAND_DEEP = "#321606";
 const PAPRIKA = "#C0381C";
-const EMBER = "#E0902F";
 
 function font(name: string) {
   return readFileSync(join(process.cwd(), "public", "fonts", name));
@@ -113,6 +111,8 @@ export async function GET(
 
   // Vollständig rendern + bei Render-Fehler Prozess-Neustart einplanen
   // (Selbstheilung nach der Foto-Generierung, siehe src/lib/self-restart.ts).
+  const RULE = "rgba(34,26,18,0.28)";
+  const photoW = Math.round(size.w * 0.3);
   const image = new ImageResponse(
     (
       <div
@@ -122,120 +122,63 @@ export async function GET(
           display: "flex",
           flexDirection: "column",
           backgroundColor: PAPER,
-          backgroundImage: `radial-gradient(circle at 100% 0%, rgba(224,144,47,0.10), transparent 45%)`,
           fontFamily: "Hanken",
           color: INK,
         }}
       >
-        {/* Kopfband */}
+        {/* Kopf: Logo und Name links, Zeiten rechts, darunter eine Linie */}
         <div
           style={{
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            backgroundColor: BRAND,
-            backgroundImage: `linear-gradient(120deg, ${BRAND_DEEP}, ${BRAND})`,
-            padding: `${18 * hs}px ${52 * hs}px`,
+            margin: `0 ${52 * hs}px`,
+            padding: `${22 * hs}px 0 ${18 * hs}px`,
+            borderBottom: `${2 * hs}px solid ${INK}`,
           }}
         >
           <div style={{ display: "flex", alignItems: "center" }}>
-            {/* Logo-Emblem in hellem Kreis (sonst auf dunklem Band unsichtbar) */}
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                width: 88 * hs,
-                height: 88 * hs,
-                borderRadius: 999,
-                backgroundColor: PAPER,
-                marginRight: 22 * hs,
-                flexShrink: 0,
-              }}
-            >
-              {logoImg && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={logoImg}
-                  alt=""
-                  width={74 * hs}
-                  height={74 * hs}
-                  style={{ width: 74 * hs, height: 74 * hs }}
-                />
-              )}
-            </div>
+            {logoImg && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={logoImg}
+                alt=""
+                width={70 * hs}
+                height={70 * hs}
+                style={{ width: 70 * hs, height: 70 * hs, marginRight: 18 * hs }}
+              />
+            )}
             <div style={{ display: "flex", flexDirection: "column" }}>
-              <div
-                style={{
-                  fontFamily: "Playfair",
-                  fontWeight: 700,
-                  fontSize: 50 * hs,
-                  color: PAPER,
-                  lineHeight: 1,
-                }}
-              >
+              <div style={{ display: "flex", fontFamily: "Fraunces", fontSize: 46 * hs, lineHeight: 1 }}>
                 Culinarium
               </div>
-              <div
-                style={{
-                  fontWeight: 700,
-                  fontSize: 19 * hs,
-                  letterSpacing: 6 * hs,
-                  color: EMBER,
-                  marginTop: 7 * hs,
-                }}
-              >
-                BERLIN.DE
+              <div style={{ display: "flex", fontSize: 18 * hs, color: INK_SOFT, marginTop: 6 * hs }}>
+                am Biesenhorst
               </div>
             </div>
           </div>
           <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
-            <div
-              style={{
-                fontFamily: "Playfair",
-                fontWeight: 700,
-                fontSize: 38 * hs,
-                color: EMBER,
-                lineHeight: 1,
-              }}
-            >
-              Mo–Fr
-            </div>
-            <div
-              style={{
-                fontSize: 17 * hs,
-                color: PAPER,
-                letterSpacing: 4 * hs,
-                marginTop: 6 * hs,
-              }}
-            >
-              MITTAGSTISCH
+            <div style={{ display: "flex", fontSize: 18 * hs, color: INK_SOFT }}>Mittagstisch</div>
+            <div style={{ display: "flex", fontSize: 24 * hs, fontWeight: 700, marginTop: 4 * hs }}>
+              Montag bis Freitag
             </div>
           </div>
         </div>
 
-        {/* Titel + Woche */}
+        {/* Titel links, Preis rechts – beides als Schrift, ohne Plakette */}
         <div
           style={{
             display: "flex",
             alignItems: "flex-end",
             justifyContent: "space-between",
-            padding: `${10 * hs}px ${52 * hs}px ${2 * hs}px`,
+            padding: `${16 * hs}px ${52 * hs}px ${12 * hs}px`,
           }}
         >
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <div
-              style={{
-                fontFamily: "Playfair",
-                fontWeight: 700,
-                fontSize: 46 * hs,
-                color: PAPRIKA,
-                lineHeight: 1,
-              }}
-            >
+            <div style={{ display: "flex", fontFamily: "Fraunces", fontSize: 52 * hs, lineHeight: 1 }}>
               Menü der Woche
             </div>
-            <div style={{ display: "flex", fontSize: 23 * hs, color: INK_SOFT, marginTop: 8 * hs }}>
+            <div style={{ display: "flex", fontSize: 24 * hs, color: INK_SOFT, marginTop: 8 * hs }}>
               {formatWeekRange(weekStart)}
             </div>
           </div>
@@ -244,42 +187,29 @@ export async function GET(
               <div
                 style={{
                   display: "flex",
-                  alignItems: "center",
-                  backgroundColor: PAPRIKA,
-                  backgroundImage: `linear-gradient(135deg, ${EMBER}, ${PAPRIKA})`,
-                  color: PAPER,
-                  fontWeight: 700,
-                  fontSize: 40 * hs,
-                  padding: `${9 * hs}px ${26 * hs}px`,
-                  borderRadius: 999,
+                  fontFamily: "Fraunces",
+                  fontSize: 52 * hs,
+                  lineHeight: 1,
+                  color: PAPRIKA,
                   whiteSpace: "nowrap",
-                  boxShadow: `0 ${4 * hs}px ${12 * hs}px rgba(192,56,28,0.25)`,
                 }}
               >
                 {formatCurrency(uniformPrice)}
               </div>
-              <div
-                style={{
-                  display: "flex",
-                  fontSize: 16 * hs,
-                  color: INK_SOFT,
-                  letterSpacing: 2 * hs,
-                  marginTop: 6 * hs,
-                }}
-              >
-                pro Gericht · mit Salat
+              <div style={{ display: "flex", fontSize: 20 * hs, color: INK_SOFT, marginTop: 8 * hs }}>
+                pro Gericht, mit Salat
               </div>
             </div>
           )}
         </div>
 
-        {/* Tageskarten – großes Gericht-Foto je Tag mit Text-Overlay */}
+        {/* Tage: Foto links, Text rechts, getrennt durch feine Linien */}
         <div
           style={{
             display: "flex",
             flexDirection: "column",
             flex: 1,
-            padding: `${6 * s}px ${52 * hs}px ${6 * s}px`,
+            padding: `0 ${52 * hs}px`,
             justifyContent: hasItems ? "flex-start" : "center",
           }}
         >
@@ -290,137 +220,111 @@ export async function GET(
               const dayImg = empty
                 ? null
                 : dishes.map((d) => dishPhotoUrl(d.slug)).find(Boolean) || null;
-
-              // Einheitliches Layout für ALLE Formate (wie A4-Aushang):
-              // Foto-Kachel links, Text auf hellem Grund rechts.
-              const photoW = Math.round(size.w * 0.31);
               return (
+                <div
+                  key={i}
+                  style={{
+                    display: "flex",
+                    flex: 1,
+                    alignItems: "stretch",
+                    borderTop: `${1.5 * s}px solid ${RULE}`,
+                    padding: `${9 * s}px 0`,
+                  }}
+                >
                   <div
-                    key={i}
                     style={{
                       display: "flex",
-                      flex: 1,
-                      alignItems: "stretch",
-                      marginBottom: i < 4 ? 14 * s : 0,
-                      borderRadius: 20 * s,
-                      overflow: "hidden",
-                      backgroundColor: CARD,
-                      border: `${1 * s}px solid rgba(74,36,16,0.10)`,
-                      boxShadow: `0 ${5 * s}px ${16 * s}px rgba(74,36,16,0.10)`,
+                      position: "relative",
+                      width: photoW,
+                      flexShrink: 0,
+                      backgroundColor: SURFACE,
                     }}
                   >
-                    {/* Foto-Kachel links */}
-                    <div
-                      style={{
-                        display: "flex",
-                        position: "relative",
-                        width: photoW,
-                        flexShrink: 0,
-                        backgroundColor: empty ? PAPER : BRAND,
-                      }}
-                    >
-                      {dayImg && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={dayImg}
-                          alt=""
-                          style={{
-                            position: "absolute",
-                            top: 0,
-                            left: 0,
-                            width: "100%",
-                            height: "100%",
-                            objectFit: "cover",
-                          }}
-                        />
-                      )}
-                    </div>
-                    {/* Text rechts auf hellem Grund */}
-                    <div
-                      style={{
-                        display: "flex",
-                        flexDirection: "column",
-                        flex: 1,
-                        justifyContent: "center",
-                        padding: `${10 * s}px ${30 * s}px`,
-                        overflow: "hidden",
-                      }}
-                    >
-                      <div
+                    {dayImg && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={dayImg}
+                        alt=""
                         style={{
-                          display: "flex",
-                          fontWeight: 700,
-                          fontSize: 19 * s,
-                          letterSpacing: 3 * s,
-                          textTransform: "uppercase",
-                          color: empty ? INK_SOFT : PAPRIKA,
-                          marginBottom: 6 * s,
+                          position: "absolute",
+                          top: 0,
+                          left: 0,
+                          width: "100%",
+                          height: "100%",
+                          objectFit: "cover",
                         }}
-                      >
-                        {dayName}
-                      </div>
-                      {empty ? (
-                        <div style={{ display: "flex", fontSize: 28 * s, color: INK_SOFT, fontStyle: "italic" }}>
-                          Ruhetag
-                        </div>
-                      ) : (
-                        dishes.map((d, j) => (
-                          <div
-                            key={j}
-                            style={{
-                              display: "flex",
-                              fontFamily: "Playfair",
-                              fontWeight: 700,
-                              fontSize: printDishFont * s,
-                              color: INK,
-                              lineHeight: 1.12,
-                              marginTop: j > 0 ? 6 * s : 0,
-                            }}
-                          >
-                            {d.name}
-                          </div>
-                        ))
-                      )}
-                    </div>
-                    {uniformPrice === null && !empty && dishes[0] && dishes[0].price > 0 && (
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          alignSelf: "center",
-                          backgroundColor: PAPRIKA,
-                          backgroundImage: `linear-gradient(135deg, ${EMBER}, ${PAPRIKA})`,
-                          color: PAPER,
-                          fontWeight: 700,
-                          fontSize: 26 * s,
-                          padding: `${7 * s}px ${17 * s}px`,
-                          borderRadius: 999,
-                          whiteSpace: "nowrap",
-                          flexShrink: 0,
-                          marginRight: 30 * s,
-                        }}
-                      >
-                        {formatCurrency(dishes[0].price)}
-                      </div>
+                      />
                     )}
                   </div>
-                );
+                  <div
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      flex: 1,
+                      justifyContent: "center",
+                      padding: `0 0 0 ${32 * s}px`,
+                      overflow: "hidden",
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: "flex",
+                        fontFamily: "Fraunces",
+                        fontSize: 25 * s,
+                        lineHeight: 1,
+                        color: empty ? INK_SOFT : PAPRIKA,
+                        marginBottom: 9 * s,
+                      }}
+                    >
+                      {dayName}
+                    </div>
+                    {empty ? (
+                      <div style={{ display: "flex", fontSize: 26 * s, color: INK_SOFT }}>Ruhetag</div>
+                    ) : (
+                      dishes.map((d, j) => (
+                        <div
+                          key={j}
+                          style={{
+                            display: "flex",
+                            fontWeight: 700,
+                            fontSize: printDishFont * s,
+                            color: INK,
+                            lineHeight: 1.16,
+                            marginTop: j > 0 ? 7 * s : 0,
+                          }}
+                        >
+                          {d.name}
+                        </div>
+                      ))
+                    )}
+                  </div>
+                  {uniformPrice === null && !empty && dishes[0] && dishes[0].price > 0 && (
+                    <div
+                      style={{
+                        display: "flex",
+                        alignSelf: "center",
+                        fontFamily: "Fraunces",
+                        fontSize: 30 * s,
+                        color: PAPRIKA,
+                        whiteSpace: "nowrap",
+                        flexShrink: 0,
+                        marginLeft: 20 * s,
+                      }}
+                    >
+                      {formatCurrency(dishes[0].price)}
+                    </div>
+                  )}
+                </div>
+              );
             })
           ) : (
-            <div
-              style={{
-                display: "flex",
-                fontSize: 36 * s,
-                color: INK_SOFT,
-                fontStyle: "italic",
-              }}
-            >
+            <div style={{ display: "flex", fontSize: 36 * s, color: INK_SOFT }}>
               Das Menü dieser Woche folgt in Kürze.
             </div>
           )}
         </div>
 
-        {/* Fußband */}
+        {/* Fuß: flaches dunkles Band mit Adresse und Kontakt */}
         <div
           style={{
             display: "flex",
@@ -428,13 +332,13 @@ export async function GET(
             justifyContent: "space-between",
             backgroundColor: INK,
             color: PAPER,
-            padding: `${12 * hs}px ${52 * hs}px`,
+            padding: `${14 * hs}px ${52 * hs}px`,
           }}
         >
-          <div style={{ display: "flex", fontWeight: 700, fontSize: 23 * hs, color: EMBER }}>
-            culinarium-berlin.de
+          <div style={{ display: "flex", fontWeight: 700, fontSize: 22 * hs, whiteSpace: "nowrap" }}>culinarium-berlin.de</div>
+          <div style={{ display: "flex", fontSize: 19 * hs, whiteSpace: "nowrap" }}>
+            Am alten Flugplatz 100 · 030 56553364
           </div>
-          <div style={{ display: "flex", fontSize: 20 * hs }}>030 56553364 · frisch &amp; regional</div>
         </div>
       </div>
     ),
@@ -442,8 +346,8 @@ export async function GET(
       width: size.w,
       height: size.h,
       fonts: [
-        { name: "Playfair", data: font("playfair-700.woff"), weight: 700, style: "normal" },
-        { name: "PlayfairX", data: font("playfair-700-ext.woff"), weight: 700, style: "normal" },
+        { name: "Fraunces", data: font("fraunces-latin-500-normal.woff"), weight: 500, style: "normal" },
+        { name: "FrauncesX", data: font("fraunces-latin-ext-500-normal.woff"), weight: 500, style: "normal" },
         { name: "Hanken", data: font("hanken-500.woff"), weight: 500, style: "normal" },
         { name: "HankenX", data: font("hanken-500-ext.woff"), weight: 500, style: "normal" },
         { name: "Hanken", data: font("hanken-700.woff"), weight: 700, style: "normal" },
