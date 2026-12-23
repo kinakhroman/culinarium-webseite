@@ -15,8 +15,11 @@ export async function GET(req: Request, { params }: { params: Promise<{ itemId: 
 }
 
 export async function PUT(req: Request, { params }: { params: Promise<{ itemId: string }> }) {
-  const session = await auth();
-  if (!session?.user || session.user.role !== "ADMIN") {
+  // Admin-Session ODER x-api-key === MENU_API_KEY (wie bei den anderen Admin-Routen).
+  const key = process.env.MENU_API_KEY;
+  const keyOk = !!key && req.headers.get("x-api-key") === key;
+  const session = keyOk ? null : await auth();
+  if (!keyOk && (!session?.user || session.user.role !== "ADMIN")) {
     return NextResponse.json({ error: "Nicht autorisiert" }, { status: 401 });
   }
 
