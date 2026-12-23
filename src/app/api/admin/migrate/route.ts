@@ -6,6 +6,34 @@ import { slugify } from "@/lib/utils";
 export const dynamic = "force-dynamic";
 
 /**
+ * Review: Bewertungen ohne Kundenkonto (QR-Code im Lokal).
+ * Neue Spalte authorName, userId wird optional. Mehrfach ausführbar.
+ */
+async function migrateReview(): Promise<string> {
+  try {
+    await db.$executeRawUnsafe(
+      "ALTER TABLE `Review` ADD COLUMN IF NOT EXISTS `authorName` VARCHAR(191) NULL"
+    );
+    try {
+      await db.$executeRawUnsafe("ALTER TABLE `Review` DROP FOREIGN KEY `Review_userId_fkey`");
+    } catch {
+      /* FK existiert evtl. schon nicht mehr – ignorieren */
+    }
+    await db.$executeRawUnsafe("ALTER TABLE `Review` MODIFY `userId` VARCHAR(191) NULL");
+    try {
+      await db.$executeRawUnsafe(
+        "ALTER TABLE `Review` ADD CONSTRAINT `Review_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE SET NULL ON UPDATE CASCADE"
+      );
+    } catch {
+      /* FK existiert bereits – ignorieren */
+    }
+    return "ok";
+  } catch (e) {
+    return `Fehler: ${e instanceof Error ? e.message : "unbekannt"}`;
+  }
+}
+
+/**
  * POST /api/admin/migrate – legt fehlende Tabellen idempotent an.
  * Nötig, weil der Hostinger-Build-Container die DB nicht erreicht
  * (prisma db push läuft dort ins Leere); die laufende App erreicht sie.
@@ -24,6 +52,13 @@ export async function POST(req: Request) {
   }
 
   const results: Record<string, string> = {};
+
+  // ?only=review: nur die Bewertungs-Tabelle anpassen, Speisekarte und Rest unberührt lassen.
+  if (new URL(req.url).searchParams.get("only") === "review") {
+    results.Review = await migrateReview();
+    return NextResponse.json({ success: true, tables: results });
+  }
+  results.Review = await migrateReview();
 
   try {
     await db.$executeRawUnsafe(`
