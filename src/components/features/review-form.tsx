@@ -129,7 +129,11 @@ export function ReviewForm() {
           className={FIELD}
         />
         <p className="mt-2 text-sm text-neutral-600">
-          Der Name steht später neben der Bewertung. Der Vorname genügt.
+          Der Name steht später neben der Bewertung. Der Vorname genügt. Mehr dazu in der{" "}
+          <Link href="/datenschutz" className="underline underline-offset-2">
+            Datenschutzerklärung
+          </Link>
+          .
         </p>
       </div>
 

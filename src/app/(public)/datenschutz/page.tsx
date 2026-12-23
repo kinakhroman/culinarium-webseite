@@ -78,6 +78,22 @@ export default function DatenschutzPage() {
             Hosting-Anbieters. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b und lit. f DSGVO.
           </p>
           <p className="text-neutral-600">
+            <strong>Bewertungen:</strong> Über das Formular unter „Bewertung schreiben“ können Sie
+            uns freiwillig eine Bewertung senden. Wir speichern dabei den von Ihnen angegebenen Namen,
+            die Anzahl der Sterne, Ihren Text und den Zeitpunkt des Eintrags. Eine E-Mail-Adresse oder
+            ein Kundenkonto ist nicht nötig. Als Namen können Sie auch nur den Vornamen oder ein Kürzel
+            angeben. Wir prüfen jede Bewertung und veröffentlichen sie danach mit dem angegebenen Namen
+            und dem Datum auf dieser Website. Rechtsgrundlage ist Ihre Einwilligung durch das Absenden
+            des Formulars (Art. 6 Abs. 1 lit. a DSGVO). Sie können die Einwilligung jederzeit
+            widerrufen. Schreiben Sie uns dazu an info@culinarium-berlin.de, wir löschen die Bewertung
+            dann. Ohne Widerruf bleibt sie gespeichert, solange wir Bewertungen auf der Website zeigen.
+            Zum Schutz vor Missbrauch begrenzen wir die Zahl der Bewertungen je Internetanschluss.
+            Dafür wird Ihre IP-Adresse für höchstens eine Stunde im Arbeitsspeicher des Servers
+            gehalten und nicht zusammen mit der Bewertung gespeichert (Art. 6 Abs. 1 lit. f DSGVO).
+            Über jede neue Bewertung erhalten wir eine E-Mail über den E-Mail-Server unseres
+            Hosting-Anbieters.
+          </p>
+          <p className="text-neutral-600">
             <strong>Instagram-Inhalte:</strong> Auf unserer Startseite zeigen wir öffentliche Beiträge
             unseres Instagram-Profils an. Dabei können Inhalte von den Servern der Meta Platforms Ireland
             Ltd. (4 Grand Canal Square, Dublin, Irland) geladen und hierbei Daten wie Ihre IP-Adresse an
@@ -145,7 +161,7 @@ export default function DatenschutzPage() {
           </p>
         </section>
 
-        <p className="text-sm text-neutral-400">Stand: Juni 2026</p>
+        <p className="text-sm text-neutral-400">Stand: Dezember 2026</p>
       </div>
     </div>
   );
