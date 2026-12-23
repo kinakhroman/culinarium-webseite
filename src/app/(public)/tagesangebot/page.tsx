@@ -8,8 +8,9 @@ import type { Metadata } from "next";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Tagesangebot",
-  description: "Das heutige Tagesangebot im Culinarium am Biesenhorst – frisch gekocht, täglich neu.",
+  title: "Tagesangebot heute: Mittagessen in Karlshorst",
+  description:
+    "Was gibt es heute Mittag? Das Tagesgericht der Kantine Culinarium am Biesenhorst in Berlin-Karlshorst mit Preis, frisch gekocht und online bestellbar.",
 };
 
 function getWeekStart() {

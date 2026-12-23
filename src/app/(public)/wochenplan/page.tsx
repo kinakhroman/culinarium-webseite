@@ -8,8 +8,9 @@ import type { Metadata } from "next";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Wochenplan",
-  description: "Der aktuelle Wochenplan im Culinarium am Biesenhorst – frisch, regional, täglich neu.",
+  title: "Wochenplan: Mittagstisch dieser Woche",
+  description:
+    "Der Speiseplan der Woche im Culinarium am Biesenhorst, Berlin-Karlshorst: jeden Werktag ein frisch gekochtes Mittagsgericht mit Preis. Auch als PDF.",
 };
 
 function getWeekStart() {

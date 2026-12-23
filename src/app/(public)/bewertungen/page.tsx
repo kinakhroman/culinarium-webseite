@@ -6,8 +6,8 @@ import type { Metadata } from "next";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Bewertungen",
-  description: "Was unsere Gäste über das Culinarium am Biesenhorst sagen.",
+  title: "Bewertungen unserer Gäste",
+  description: "Was Gäste über Essen und Service im Culinarium am Biesenhorst in Berlin-Karlshorst sagen.",
 };
 
 async function getReviews() {

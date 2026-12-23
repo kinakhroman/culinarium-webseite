@@ -8,8 +8,9 @@ import type { Metadata } from "next";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Speisekarte",
-  description: "Unsere komplette Speisekarte mit Vorspeisen, Hauptgerichten, Salaten, Desserts und Getränken.",
+  title: "Speisekarte der Kantine in Berlin-Karlshorst",
+  description:
+    "Alle Gerichte mit Preisen: Frühstück, Hauptgerichte, Salate, Desserts und Getränke im Culinarium am Biesenhorst. Täglich frisch gekocht, auch zum Mitnehmen.",
 };
 
 async function getMenuData() {

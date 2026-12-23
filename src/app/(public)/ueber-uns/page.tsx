@@ -3,8 +3,9 @@ import Link from "next/link";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Über uns",
-  description: "Erfahren Sie mehr über das Culinarium am Biesenhorst — frische, regionale Küche in Berlin.",
+  title: "Über uns: Kantine in Berlin-Karlshorst",
+  description:
+    "Das Culinarium am Biesenhorst kocht jeden Werktag frisch für Beschäftigte, Handwerker und Nachbarn in Berlin-Karlshorst. Wer wir sind und wie wir kochen.",
 };
 
 const VALUES = [
