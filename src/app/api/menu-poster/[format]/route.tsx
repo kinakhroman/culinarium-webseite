@@ -222,6 +222,24 @@ export async function GET(
               const dayImg = empty
                 ? null
                 : dishes.map((d) => dishPhotoUrl(d.slug)).find(Boolean) || null;
+              // Aushang mit Allergen-Zeilen: Schrift des Tages so weit verkleinern,
+              // dass alle Gerichte in die Zeile passen (sonst ueberdeckt der Text den Wochentag).
+              let k = 1;
+              if (showAllergens && !empty) {
+                const AVAIL = 86; // nutzbare Hoehe unter dem Wochentag, in Quadrat-Einheiten
+                const need = (f: number) =>
+                  dishes.reduce((sum, d, j) => {
+                    const perLine = Math.max(8, Math.floor(textCapacity / (printDishFont * f * 0.68)));
+                    const lines = Math.ceil(d.name.length / perLine);
+                    return (
+                      sum +
+                      lines * printDishFont * f * 1.16 +
+                      (d.allergens ? 19.2 * f : 0) +
+                      (j > 0 ? 7 * f : 0)
+                    );
+                  }, 0);
+                while (k > 0.55 && need(k) > AVAIL) k -= 0.05;
+              }
               return (
                 <div
                   key={i}
@@ -284,12 +302,12 @@ export async function GET(
                       <div style={{ display: "flex", fontSize: 26 * s, color: INK_SOFT }}>Ruhetag</div>
                     ) : (
                       dishes.map((d, j) => (
-                        <div key={j} style={{ display: "flex", flexDirection: "column", marginTop: j > 0 ? 7 * s : 0 }}>
+                        <div key={j} style={{ display: "flex", flexDirection: "column", marginTop: j > 0 ? 7 * s * k : 0 }}>
                           <div
                             style={{
                               display: "flex",
                               fontWeight: 700,
-                              fontSize: printDishFont * s,
+                              fontSize: printDishFont * s * k,
                               color: INK,
                               lineHeight: 1.16,
                             }}
@@ -300,10 +318,10 @@ export async function GET(
                             <div
                               style={{
                                 display: "flex",
-                                fontSize: 13.5 * s,
+                                fontSize: 13.5 * s * Math.max(k, 0.85),
                                 color: INK_SOFT,
                                 lineHeight: 1.2,
-                                marginTop: 3 * s,
+                                marginTop: 3 * s * k,
                               }}
                             >
                               {`Allergene: ${d.allergens}`}
