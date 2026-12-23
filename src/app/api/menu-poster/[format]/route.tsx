@@ -81,15 +81,17 @@ export async function GET(
 
   const byDay: Record<
     number,
-    { name: string; price: number; note: string | null; slug: string }[]
+    { name: string; price: number; note: string | null; slug: string; allergens: string | null }[]
   > = { 0: [], 1: [], 2: [], 3: [], 4: [] };
   for (const r of rows) {
     if (r.dayOfWeek >= 0 && r.dayOfWeek <= 4) {
-      byDay[r.dayOfWeek].push({ name: r.name, price: r.price, note: r.note, slug: r.slug });
+      byDay[r.dayOfWeek].push({ name: r.name, price: r.price, note: r.note, slug: r.slug, allergens: r.allergens });
     }
   }
 
   const hasItems = rows.length > 0;
+  // Allergene nur im A4-Aushang (PDF): dort ist Platz, und dort werden sie gebraucht.
+  const showAllergens = format === "print";
 
   // Einheitspreis erkennen: haben ALLE Gerichte (Mo–Fr) denselben Preis > 0,
   // wird der Preis nur EINMAL oben gezeigt (statt in jeder Zeile) – das schafft
@@ -282,18 +284,31 @@ export async function GET(
                       <div style={{ display: "flex", fontSize: 26 * s, color: INK_SOFT }}>Ruhetag</div>
                     ) : (
                       dishes.map((d, j) => (
-                        <div
-                          key={j}
-                          style={{
-                            display: "flex",
-                            fontWeight: 700,
-                            fontSize: printDishFont * s,
-                            color: INK,
-                            lineHeight: 1.16,
-                            marginTop: j > 0 ? 7 * s : 0,
-                          }}
-                        >
-                          {d.name}
+                        <div key={j} style={{ display: "flex", flexDirection: "column", marginTop: j > 0 ? 7 * s : 0 }}>
+                          <div
+                            style={{
+                              display: "flex",
+                              fontWeight: 700,
+                              fontSize: printDishFont * s,
+                              color: INK,
+                              lineHeight: 1.16,
+                            }}
+                          >
+                            {d.name}
+                          </div>
+                          {showAllergens && d.allergens && (
+                            <div
+                              style={{
+                                display: "flex",
+                                fontSize: 13.5 * s,
+                                color: INK_SOFT,
+                                lineHeight: 1.2,
+                                marginTop: 3 * s,
+                              }}
+                            >
+                              {`Allergene: ${d.allergens}`}
+                            </div>
+                          )}
                         </div>
                       ))
                     )}
@@ -323,6 +338,19 @@ export async function GET(
             </div>
           )}
         </div>
+
+        {showAllergens && hasItems && (
+          <div
+            style={{
+              display: "flex",
+              fontSize: 13.5 * s,
+              color: INK_SOFT,
+              padding: `${6 * s}px ${52 * hs}px ${8 * s}px`,
+            }}
+          >
+            Steht bei einem Gericht keine Allergen-Angabe, fragen Sie bitte an der Theke nach.
+          </div>
+        )}
 
         {/* Fuß: flaches dunkles Band mit Adresse und Kontakt */}
         <div

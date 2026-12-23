@@ -52,7 +52,7 @@ function uniformPrice(rows: WeekPlanRow[]): number | null {
   return prices.length > 0 && prices.every((p) => p === prices[0]) ? prices[0] : null;
 }
 
-function buildText(rows: WeekPlanRow[], weekRange: string, menuLink: string, unsubLink: string): string {
+export function buildText(rows: WeekPlanRow[], weekRange: string, menuLink: string, unsubLink: string): string {
   const uni = uniformPrice(rows);
   const lines = byDay(rows).map(({ day, items }) => {
     const dishes = items
@@ -60,7 +60,7 @@ function buildText(rows: WeekPlanRow[], weekRange: string, menuLink: string, uns
         (i) =>
           `${i.name}${uni === null && i.price > 0 ? ` (${formatCurrency(i.price)})` : ""}${
             i.note ? ` – ${i.note}` : ""
-          }`
+          }${i.allergens ? ` [Allergene: ${i.allergens}]` : ""}`
       )
       .join(" · ");
     return `${DAYS_DE[day] ?? "?"}: ${dishes}`;
@@ -71,6 +71,8 @@ function buildText(rows: WeekPlanRow[], weekRange: string, menuLink: string, uns
     "",
     ...lines,
     "",
+    "Allergene ohne Angabe bitte an der Theke erfragen.",
+    "",
     `Menü ansehen: ${menuLink}`,
     `Jetzt vorbestellen: ${ORDER_URL}`,
     "",
@@ -80,7 +82,7 @@ function buildText(rows: WeekPlanRow[], weekRange: string, menuLink: string, uns
   ].join("\n");
 }
 
-function buildHtml(rows: WeekPlanRow[], weekRange: string, menuLink: string, unsubLink: string): string {
+export function buildHtml(rows: WeekPlanRow[], weekRange: string, menuLink: string, unsubLink: string): string {
   const uni = uniformPrice(rows);
 
   const dayRows = byDay(rows)
@@ -97,9 +99,12 @@ function buildHtml(rows: WeekPlanRow[], weekRange: string, menuLink: string, uns
           const note = i.note
             ? `<div style="color:${INK_SOFT};font-size:13px;">${escapeHtml(i.note)}</div>`
             : "";
-          return `<div style="margin:1px 0;"><span style="color:${INK};font-weight:600;">${escapeHtml(
+          const allergens = i.allergens
+            ? `<div style="color:${INK_SOFT};font-size:12px;">Allergene: ${escapeHtml(i.allergens)}</div>`
+            : "";
+          return `<div style="margin:1px 0 5px;"><span style="color:${INK};font-weight:600;">${escapeHtml(
             i.name
-          )}</span>${price}${note}</div>`;
+          )}</span>${price}${note}${allergens}</div>`;
         })
         .join("");
       return `<tr>
@@ -138,6 +143,7 @@ function buildHtml(rows: WeekPlanRow[], weekRange: string, menuLink: string, uns
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate;border-spacing:0;margin-top:8px;border:1px solid #EFE3D2;border-radius:12px;overflow:hidden;">
             ${dayRows}
           </table>
+          <div style="color:${INK_SOFT};font-size:12px;margin-top:8px;">Allergene ohne Angabe bitte an der Theke erfragen.</div>
         </td></tr>
         <!-- Buttons -->
         <tr><td style="padding:20px 24px 6px;text-align:center;">
