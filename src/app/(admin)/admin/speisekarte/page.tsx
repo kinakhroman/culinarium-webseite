@@ -14,6 +14,7 @@ interface MenuItem {
   isVegetarian: boolean;
   isVegan: boolean;
   isGlutenFree: boolean;
+  allergens?: string | null;
   category: { name: string };
 }
 
@@ -80,6 +81,7 @@ export default function AdminSpeisekartePage() {
       isVegetarian: fd.get("isVegetarian") === "on",
       isVegan: fd.get("isVegan") === "on",
       isGlutenFree: fd.get("isGlutenFree") === "on",
+      allergens: ((fd.get("allergens") as string) || "").trim(),
     };
 
     const res = await fetch(editing ? `/api/menu/${editing.id}` : "/api/menu", {
@@ -135,6 +137,18 @@ export default function AdminSpeisekartePage() {
             <div className="md:col-span-2">
               <label className="block text-sm font-medium text-neutral-700 mb-1">Beschreibung</label>
               <textarea name="description" required rows={2} defaultValue={editing?.description ?? ""} className={inputCls} />
+            </div>
+            <div className="md:col-span-2">
+              <label className="block text-sm font-medium text-neutral-700 mb-1">Allergene</label>
+              <input
+                name="allergens"
+                defaultValue={editing?.allergens ?? ""}
+                placeholder="z. B. Gluten (Weizen), Ei, Milch, Senf"
+                className={inputCls}
+              />
+              <p className="text-xs text-neutral-500 mt-1">
+                Erscheint auf der Speisekarte und der Seite des Gerichts. Leer lassen, solange die Angabe nicht geprüft ist.
+              </p>
             </div>
             <div>
               <label className="block text-sm font-medium text-neutral-700 mb-1">Kategorie</label>
