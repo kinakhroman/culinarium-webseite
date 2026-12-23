@@ -57,17 +57,6 @@ export async function GET() {
       }
     }
 
-    // Bewertungen
-    const users = await db.user.findMany({ take: 1 });
-    if (users.length > 0) {
-      const reviewCount = await db.review.count();
-      if (reviewCount === 0) {
-        await db.review.create({ data: { userId: users[0].id, rating: 5, title: "Ausgezeichnet!", comment: "Das beste Mittagessen in der Gegend. Frisch, lecker und preiswert. Das Wiener Schnitzel ist ein Traum!" } });
-        await db.review.create({ data: { userId: users[0].id, rating: 4, title: "Sehr empfehlenswert", comment: "Schnelle Lieferung, freundliches Personal. Die Tomatensuppe war hervorragend. Komme gerne wieder!" } });
-        await db.review.create({ data: { userId: users[0].id, rating: 5, title: "Wie zu Hause", comment: "Endlich eine Kantine, die wirklich gut kocht. Das Gemüse-Curry ist fantastisch und die Preise sind fair." } });
-      }
-    }
-
     // Tagesangebote
     const schnitzel = await db.menuItem.findUnique({ where: { slug: "wiener-schnitzel" } });
     const veggieCurry = await db.menuItem.findUnique({ where: { slug: "gemuese-curry" } });

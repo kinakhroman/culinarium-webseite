@@ -155,20 +155,6 @@ async function main() {
     });
   }
 
-  // Demo Reviews
-  const customer = await prisma.user.findUnique({ where: { email: "kunde@example.de" } });
-  if (customer) {
-    const existingReviews = await prisma.review.count({ where: { userId: customer.id } });
-    if (existingReviews === 0) {
-      await prisma.review.createMany({
-        data: [
-          { userId: customer.id, rating: 5, title: "Ausgezeichnet!", comment: "Das beste Mittagessen in der Gegend. Frisch, lecker und preiswert. Das Wiener Schnitzel ist ein Traum!" },
-          { userId: customer.id, rating: 4, title: "Sehr gut", comment: "Schnelle Lieferung, freundliches Personal. Die Tomatensuppe war hervorragend, nur die Portion hätte etwas größer sein können." },
-        ],
-      });
-    }
-  }
-
   console.log("Seed-Daten erfolgreich erstellt!");
 }
 

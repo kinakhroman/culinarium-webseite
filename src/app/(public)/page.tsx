@@ -508,7 +508,7 @@ export default async function HomePage() {
                     {review.title && <span className="block font-medium mb-1">{review.title}</span>}
                     <span className="line-clamp-5">{review.comment}</span>
                   </blockquote>
-                  <figcaption className="mt-4 text-base text-neutral-600">{review.user.name}</figcaption>
+                  <figcaption className="mt-4 text-base text-neutral-600">{review.authorName ?? review.user?.name ?? "Gast"}</figcaption>
                 </figure>
               ))}
             </div>

@@ -88,6 +88,14 @@ export const reviewSchema = z.object({
   comment: z.string().min(10, "Bewertung muss mindestens 10 Zeichen haben"),
 });
 
+/** Bewertung ohne Kundenkonto (QR-Code im Lokal). `website` ist ein Köder für Bots. */
+export const guestReviewSchema = z.object({
+  name: z.string().trim().min(2, "Bitte einen Namen angeben").max(40),
+  rating: z.number().int().min(1).max(5),
+  comment: z.string().trim().min(10, "Bitte mindestens 10 Zeichen schreiben").max(800),
+  website: z.string().optional(),
+});
+
 export const contactSchema = z.object({
   name: z.string().min(2, "Name ist erforderlich"),
   email: z.string().email("Ungültige E-Mail-Adresse"),

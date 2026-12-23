@@ -13,6 +13,7 @@ import {
   ChefHat,
   ArrowLeft,
   Send,
+  Star,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -20,6 +21,7 @@ const sidebarItems = [
   { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
   { label: "Bestellungen", href: "/admin/bestellungen", icon: ShoppingBag },
   { label: "Anfragen", href: "/admin/anfragen", icon: Mail },
+  { label: "Bewertungen", href: "/admin/bewertungen", icon: Star },
   { label: "Speisekarte", href: "/admin/speisekarte", icon: UtensilsCrossed },
   { label: "Wochenplan", href: "/admin/wochenplan", icon: Calendar },
   { label: "Verteiler", href: "/admin/verteiler", icon: Send },

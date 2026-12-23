@@ -67,19 +67,6 @@ INSERT IGNORE INTO `BusinessHours` (`id`, `dayOfWeek`, `openTime`, `closeTime`, 
 INSERT IGNORE INTO `User` (`id`, `email`, `passwordHash`, `name`, `role`, `createdAt`, `updatedAt`) VALUES
 ('user-admin', 'admin@culinarium.de', '$2a$12$LJ3a4H5v3S5E5v5E5v5E5uK8X8X8X8X8X8X8X8X8X8X8X8X8X8', 'Admin', 'ADMIN', NOW(), NOW());
 
--- Demo-Bewertungen (nutzen deinen Account falls vorhanden)
-INSERT INTO `Review` (`id`, `userId`, `rating`, `title`, `comment`, `isVisible`, `createdAt`, `updatedAt`)
-SELECT 'rev-1', `id`, 5, 'Ausgezeichnet!', 'Das beste Mittagessen in der Gegend. Frisch, lecker und preiswert. Das Wiener Schnitzel ist ein Traum!', 1, NOW(), NOW()
-FROM `User` WHERE `email` = 'kinakh.roman@gmail.com' LIMIT 1;
-
-INSERT INTO `Review` (`id`, `userId`, `rating`, `title`, `comment`, `isVisible`, `createdAt`, `updatedAt`)
-SELECT 'rev-2', `id`, 4, 'Sehr empfehlenswert', 'Schnelle Lieferung, freundliches Personal. Die Tomatensuppe war hervorragend. Komme gerne wieder!', 1, NOW(), NOW()
-FROM `User` WHERE `email` = 'kinakh.roman@gmail.com' LIMIT 1;
-
-INSERT INTO `Review` (`id`, `userId`, `rating`, `title`, `comment`, `isVisible`, `createdAt`, `updatedAt`)
-SELECT 'rev-3', `id`, 5, 'Wie zu Hause', 'Endlich eine Kantine, die wirklich gut kocht. Das Gemüse-Curry ist fantastisch und die Preise sind fair.', 1, NOW(), NOW()
-FROM `User` WHERE `email` = 'kinakh.roman@gmail.com' LIMIT 1;
-
 -- Tagesangebote für heute
 INSERT IGNORE INTO `DailySpecial` (`id`, `menuItemId`, `date`, `specialPrice`, `note`, `isActive`) VALUES
 ('ds-1', 'item-schnitzel', CURDATE(), 9.90, 'Unser Klassiker zum Sonderpreis!', 1),
