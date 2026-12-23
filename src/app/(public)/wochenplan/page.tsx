@@ -189,7 +189,7 @@ export default async function WochenplanPage({
                       </Link>
                     ))
                   ) : (
-                    <p className="text-base text-neutral-600">Das Menü für diesen Tag folgt in Kürze.</p>
+                    <p className="text-base text-neutral-600">Ruhetag</p>
                   )}
                 </div>
               </section>
