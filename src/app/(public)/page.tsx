@@ -23,12 +23,18 @@ async function getMenuItemsWithPhoto(skipIds: Set<string>) {
   try {
     const items = await db.menuItem.findMany({
       where: { isAvailable: true },
+      include: { category: { select: { slug: true } } },
       take: 24,
       orderBy: { sortOrder: "asc" },
     });
     // Nur Gerichte mit Foto zeigen, damit keine Kachel leer bleibt.
     return items
-      .map((item) => ({ ...item, image: item.imageUrl || menuImage(item.slug) }))
+      .map((item) => ({
+        ...item,
+        image: item.imageUrl || menuImage(item.slug),
+        // Gerichte der festen Karte haben eine eigene Seite, Wochenmenü-Gerichte nicht.
+        href: item.category.slug === "wochenmenue" ? "/bestellen" : `/speisekarte/${item.slug}`,
+      }))
       .filter((item) => !!item.image && !skipIds.has(item.id));
   } catch {
     return [];
@@ -150,10 +156,10 @@ export default async function HomePage() {
   const todayItems = week?.isCurrent ? week.rows.filter((r) => r.dayOfWeek === todayIdx).slice(0, 2) : [];
   // Fotoband: erst die Gerichte der Woche, dann weitere von der Karte, jedes Foto nur einmal.
   const bandItems = [
-    ...(week?.rows ?? []).map((r) => ({ id: r.menuItemId, name: r.name, price: r.price, image: r.imageUrl })),
-    ...menuItems.slice(4).map((m) => ({ id: m.id, name: m.name, price: Number(m.price), image: m.image })),
+    ...(week?.rows ?? []).map((r) => ({ id: r.menuItemId, name: r.name, price: r.price, image: r.imageUrl, href: "/bestellen" })),
+    ...menuItems.slice(4).map((m) => ({ id: m.id, name: m.name, price: Number(m.price), image: m.image, href: m.href })),
   ]
-    .filter((item): item is { id: string; name: string; price: number; image: string } => !!item.image)
+    .filter((item): item is { id: string; name: string; price: number; image: string; href: string } => !!item.image)
     .filter((item, i, all) => all.findIndex((x) => x.image === item.image) === i)
     .slice(0, 10);
   // Zwei Fotos zur Woche: heute zuerst, sonst die ersten Gerichte mit Bild.
@@ -237,7 +243,7 @@ export default async function HomePage() {
                 >
                   {bandItems.map((item) => (
                     <li key={item.id} className="w-[220px] md:w-[300px] shrink-0">
-                      <Link href="/bestellen" tabIndex={copy === 1 ? -1 : undefined} className="block">
+                      <Link href={item.href} tabIndex={copy === 1 ? -1 : undefined} className="block">
                         <div className="c-photo aspect-[4/3]">
                           <Image
                             src={item.image}
@@ -370,7 +376,7 @@ export default async function HomePage() {
             </div>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-3 md:gap-x-6 gap-y-10">
               {featuredItems.map((item) => (
-                <Link key={item.id} href="/bestellen" className="c-card">
+                <Link key={item.id} href={item.href} className="c-card">
                   <div className="c-photo aspect-square">
                     <Image
                       src={item.image!}
