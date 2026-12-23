@@ -6,6 +6,7 @@ import { getWeekPlanRows, menuImage, type WeekPlanRow } from "@/lib/menu-db";
 import { formatCurrency, formatWeekRange, getWeekStart, toISODateLocal, DAYS_DE } from "@/lib/utils";
 import { getInstagramPosts } from "@/lib/instagram";
 import { InstagramFeed } from "@/components/instagram-feed";
+import { InView } from "@/components/in-view";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,8 @@ function berlinNow(): Date {
   return new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Berlin" }));
 }
 
-async function getFeaturedItems(skipIds: Set<string>) {
+/** Gerichte von der Karte mit Foto: die ersten vier fürs Raster, der Rest läuft im Fotoband. */
+async function getMenuItemsWithPhoto(skipIds: Set<string>) {
   try {
     const items = await db.menuItem.findMany({
       where: { isAvailable: true },
@@ -27,8 +29,7 @@ async function getFeaturedItems(skipIds: Set<string>) {
     // Nur Gerichte mit Foto zeigen, damit keine Kachel leer bleibt.
     return items
       .map((item) => ({ ...item, image: item.imageUrl || menuImage(item.slug) }))
-      .filter((item) => !!item.image && !skipIds.has(item.id))
-      .slice(0, 4);
+      .filter((item) => !!item.image && !skipIds.has(item.id));
   } catch {
     return [];
   }
@@ -135,8 +136,8 @@ export default async function HomePage() {
   const now = berlinNow();
   // Erst die Woche laden: Gerichte, die schon im Wochenmenü stehen, erscheinen nicht noch einmal darunter.
   const week = await getWeekForHome(now);
-  const [featuredItems, reviews, reviewStats, instagramPosts] = await Promise.all([
-    getFeaturedItems(new Set(week?.rows.map((r) => r.menuItemId) ?? [])),
+  const [menuItems, reviews, reviewStats, instagramPosts] = await Promise.all([
+    getMenuItemsWithPhoto(new Set(week?.rows.map((r) => r.menuItemId) ?? [])),
     getReviews(),
     getReviewStats(),
     getInstagramPosts(8),
@@ -144,6 +145,17 @@ export default async function HomePage() {
   const status = openStatus(now);
   const todayIdx = (now.getDay() + 6) % 7; // Mo = 0
   const days = week ? groupByDay(week.rows) : [];
+  const featuredItems = menuItems.slice(0, 4);
+  // Was heute auf dem Plan steht – nur an Werktagen der laufenden Woche.
+  const todayItems = week?.isCurrent ? week.rows.filter((r) => r.dayOfWeek === todayIdx).slice(0, 2) : [];
+  // Fotoband: erst die Gerichte der Woche, dann weitere von der Karte, jedes Foto nur einmal.
+  const bandItems = [
+    ...(week?.rows ?? []).map((r) => ({ id: r.menuItemId, name: r.name, price: r.price, image: r.imageUrl })),
+    ...menuItems.slice(4).map((m) => ({ id: m.id, name: m.name, price: Number(m.price), image: m.image })),
+  ]
+    .filter((item): item is { id: string; name: string; price: number; image: string } => !!item.image)
+    .filter((item, i, all) => all.findIndex((x) => x.image === item.image) === i)
+    .slice(0, 10);
   // Zwei Fotos zur Woche: heute zuerst, sonst die ersten Gerichte mit Bild.
   const weekPhotos = week
     ? [...week.rows]
@@ -183,6 +195,18 @@ export default async function HomePage() {
               Jeden Werktag ein neues Gericht mit Salat ab 6,90 €. Abholen in der Kantine am Biesenhorst
               oder liefern lassen.
             </p>
+            {todayItems.length > 0 && (
+              <p className="mt-4 text-lg leading-relaxed text-neutral-900">
+                <span className="text-neutral-600">Heute auf dem Plan: </span>
+                {todayItems.map((item, i) => (
+                  <span key={item.menuItemId}>
+                    {i > 0 && " oder "}
+                    <span className="font-medium">{item.name}</span>{" "}
+                    <span className="tabular-nums">{formatCurrency(item.price)}</span>
+                  </span>
+                ))}
+              </p>
+            )}
             <div className="mt-6 flex flex-col sm:flex-row sm:items-center gap-x-6 gap-y-4">
               <Link href="/bestellen" className="c-btn">
                 Mittagessen bestellen
@@ -191,7 +215,7 @@ export default async function HomePage() {
               <p className="flex items-center gap-2 text-base text-neutral-700">
                 <span
                   aria-hidden
-                  className={`h-2 w-2 rounded-full ${status.open ? "bg-accent-light" : "bg-neutral-400"}`}
+                  className={`h-2 w-2 rounded-full ${status.open ? "c-live bg-accent-light text-accent-light" : "bg-neutral-400"}`}
                 />
                 {status.text}
               </p>
@@ -199,6 +223,64 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* ─── Fotoband: was aus der Küche kommt, zieht langsam vorbei ─── */}
+      {bandItems.length >= 6 && (
+        <section className="bg-warm-50 pb-16 md:pb-24" aria-label="Gerichte aus unserer Küche">
+          <InView once={false} className="c-band" style={{ "--band-duration": `${bandItems.length * 9}s` } as React.CSSProperties}>
+            <div className="c-band__track">
+              {[0, 1].map((copy) => (
+                <ul
+                  key={copy}
+                  className={`flex gap-6 ${copy === 1 ? "c-band__copy" : ""}`}
+                  aria-hidden={copy === 1 || undefined}
+                >
+                  {bandItems.map((item) => (
+                    <li key={item.id} className="w-[220px] md:w-[300px] shrink-0">
+                      <Link href="/bestellen" tabIndex={copy === 1 ? -1 : undefined} className="block">
+                        <div className="c-photo aspect-[4/3]">
+                          <Image
+                            src={item.image}
+                            alt={copy === 1 ? "" : item.name}
+                            fill
+                            sizes="(max-width: 768px) 220px, 300px"
+                            className="object-cover"
+                          />
+                        </div>
+                        <p className="mt-3 flex items-baseline justify-between gap-4 text-base text-neutral-900">
+                          <span className="leading-snug">{item.name}</span>
+                          <span className="tabular-nums text-neutral-700 shrink-0">{formatCurrency(item.price)}</span>
+                        </p>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ))}
+            </div>
+          </InView>
+        </section>
+      )}
+
+      {/* ─── Keine Woche eingetragen: sagen, statt eine Lücke zu lassen ─── */}
+      {!week && (
+        <section className="bg-warm-100 py-20 md:py-28">
+          <div className="c-wrap grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-6">
+            <h2 className="lg:col-span-6 font-heading text-[28px] md:text-[40px] leading-tight text-neutral-900">
+              Das neue Wochenmenü ist in Arbeit
+            </h2>
+            <div className="lg:col-span-6">
+              <p className="text-lg leading-relaxed text-neutral-700">
+                Für diese Woche steht noch kein Wochenmenü online. Sobald es feststeht, finden Sie es hier und im
+                Wochenplan. Die Gerichte von der Speisekarte sehen Sie schon jetzt.
+              </p>
+              <Link href="/speisekarte" className="inline-flex items-center gap-2 text-base text-neutral-900 py-2 mt-4">
+                <span className="c-link">Zur Speisekarte</span>
+                <ArrowRight className="c-arrow h-4 w-4" aria-hidden />
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* ─── Wochenmenü als Text, daneben zwei Gerichte der Woche ─── */}
       {week && (
@@ -218,12 +300,13 @@ export default async function HomePage() {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-10">
-              <ul className={weekPhotos.length === 2 ? "lg:col-span-6" : "lg:col-span-12"}>
-                {days.map(({ day, items }) => {
+              <InView as="ul" className={`c-rows ${weekPhotos.length === 2 ? "lg:col-span-6" : "lg:col-span-12"}`}>
+                {days.map(({ day, items }, rowIndex) => {
                   const today = week.isCurrent && day === todayIdx;
                   return (
                     <li
                       key={day}
+                      style={{ "--i": rowIndex } as React.CSSProperties}
                       className="grid grid-cols-[5.5rem_1fr] md:grid-cols-[7.5rem_1fr] gap-x-4 py-4 border-b border-neutral-300 first:pt-0"
                     >
                       <p className={`text-base ${today ? "text-primary font-medium" : "text-neutral-600"}`}>
@@ -245,7 +328,7 @@ export default async function HomePage() {
                     </li>
                   );
                 })}
-              </ul>
+              </InView>
 
               {weekPhotos.length === 2 && (
                 <div className="lg:col-span-6 grid grid-cols-2 gap-3 md:gap-6 self-start">
