@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { db } from "@/lib/db";
 import { menuImage } from "@/lib/menu-db";
 import { formatCurrency } from "@/lib/utils";
@@ -59,8 +60,9 @@ export default async function SpeisekartePage() {
               {category.menuItems.map((item) => {
                 const img = item.imageUrl || menuImage(item.slug);
                 return (
-                <div
+                <Link
                   key={item.id}
+                  href={`/speisekarte/${item.slug}`}
                   className="flex gap-4 p-4 rounded-xl bg-warm-50 hover:bg-warm-100 transition-colors border border-neutral-100"
                 >
                   <div className="w-20 h-20 bg-gradient-to-br from-secondary/20 to-warm-200 rounded-xl overflow-hidden flex items-center justify-center shrink-0 relative">
@@ -113,7 +115,7 @@ export default async function SpeisekartePage() {
                       </p>
                     )}
                   </div>
-                </div>
+                </Link>
                 );
               })}
             </div>

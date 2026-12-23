@@ -1,5 +1,9 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/seo";
+import { db } from "@/lib/db";
+
+// Zur Laufzeit erzeugen: beim Build ist die Datenbank nicht erreichbar.
+export const dynamic = "force-dynamic";
 
 /** sitemap.xml: alle Seiten, die Google finden soll. Neue öffentliche Seite = hier eintragen. */
 const PAGES: { path: string; changeFrequency: "daily" | "weekly" | "monthly" | "yearly"; priority: number }[] = [
@@ -17,12 +21,34 @@ const PAGES: { path: string; changeFrequency: "daily" | "weekly" | "monthly" | "
   { path: "/datenschutz", changeFrequency: "yearly", priority: 0.1 },
 ];
 
-export default function sitemap(): MetadataRoute.Sitemap {
+/** Gerichte der festen Speisekarte, jedes mit eigener Seite unter /speisekarte/{slug}. */
+async function getDishes() {
+  try {
+    return await db.menuItem.findMany({
+      where: { isAvailable: true, category: { isActive: true, slug: { not: "wochenmenue" } } },
+      select: { slug: true, updatedAt: true },
+      orderBy: { slug: "asc" },
+    });
+  } catch {
+    return [];
+  }
+}
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const lastModified = new Date();
-  return PAGES.map((p) => ({
-    url: `${SITE_URL}${p.path}`,
-    lastModified,
-    changeFrequency: p.changeFrequency,
-    priority: p.priority,
-  }));
+  const dishes = await getDishes();
+  return [
+    ...PAGES.map((p) => ({
+      url: `${SITE_URL}${p.path}`,
+      lastModified,
+      changeFrequency: p.changeFrequency,
+      priority: p.priority,
+    })),
+    ...dishes.map((d) => ({
+      url: `${SITE_URL}/speisekarte/${d.slug}`,
+      lastModified: d.updatedAt,
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    })),
+  ];
 }
