@@ -38,6 +38,7 @@ export type WeekPlanRow = {
   note: string | null;
   slug: string;
   imageUrl: string | null;
+  allergens: string | null;
 };
 
 export type SavedWeek = { weekStart: string; count: number };
@@ -68,7 +69,7 @@ export async function getWeekPlanRows(weekStart: Date): Promise<WeekPlanRow[]> {
   try {
     const rows = await conn.query(
       `SELECT w.dayOfWeek AS dayOfWeek, w.note AS note,
-              m.id AS menuItemId, m.name AS name, m.price AS price, m.slug AS slug, m.imageUrl AS imageUrl,
+              m.id AS menuItemId, m.name AS name, m.price AS price, m.slug AS slug, m.imageUrl AS imageUrl, m.allergens AS allergens,
               c.name AS category
        FROM WeeklyPlanItem w
        JOIN MenuItem m ON w.menuItemId = m.id
@@ -89,6 +90,7 @@ export async function getWeekPlanRows(weekStart: Date): Promise<WeekPlanRow[]> {
         note: r.note != null ? String(r.note) : null,
         slug,
         imageUrl: dbImg || menuImage(slug),
+        allergens: r.allergens ? String(r.allergens) : null,
       };
     });
   } finally {

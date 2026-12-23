@@ -24,6 +24,7 @@ interface MenuItem {
   isVegetarian: boolean;
   isVegan: boolean;
   isGlutenFree: boolean;
+  allergens?: string | null;
   category: { id: string; name: string; slug: string };
 }
 
@@ -192,8 +193,11 @@ export default function BestellenPage() {
                 <h2 className="font-heading text-lg font-bold text-neutral-800 mt-0.5">
                   {item.name}
                 </h2>
-                <p className="text-sm text-neutral-500 mt-1 mb-4 line-clamp-2">
+                <p className="text-sm text-neutral-500 mt-1 line-clamp-2">
                   {item.description}
+                </p>
+                <p className="text-xs text-neutral-500 mt-2 mb-4">
+                  Allergene: {item.allergens || "bitte erfragen"}
                 </p>
                 <div className="flex items-center justify-between">
                   <span className="text-xl font-bold text-primary">

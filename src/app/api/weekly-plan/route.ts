@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { deriveAllergens } from "@/lib/allergens";
 import { db } from "@/lib/db";
 import { auth } from "../../../../auth";
 import { weeklyPlanSchema } from "@/lib/validators";
@@ -81,6 +82,8 @@ export async function POST(req: Request) {
         isAvailable: true,
         isVegetarian: !!item.isVegetarian,
         isVegan: !!item.isVegan,
+        // Allergene aus dem Namen ableiten; ohne passende Regel bleibt das Feld leer.
+        allergens: deriveAllergens(item.name),
       },
     });
 

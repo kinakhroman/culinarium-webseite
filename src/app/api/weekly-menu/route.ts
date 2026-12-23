@@ -36,6 +36,7 @@ export async function GET() {
           price: r.price,
           note: r.note,
           imageUrl: r.imageUrl,
+          allergens: r.allergens,
         }));
       return {
         dayIndex,

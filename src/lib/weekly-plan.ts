@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { deriveAllergens } from "@/lib/allergens";
 import { slugify, getWeekStart } from "@/lib/utils";
 import type { WeeklyPlanInput } from "@/lib/validators";
 
@@ -52,6 +53,8 @@ export async function setWeeklyPlan(
         isAvailable: true,
         isVegetarian: !!item.isVegetarian,
         isVegan: !!item.isVegan,
+        // Allergene aus dem Namen ableiten; ohne passende Regel bleibt das Feld leer.
+        allergens: deriveAllergens(item.name),
       },
     });
 

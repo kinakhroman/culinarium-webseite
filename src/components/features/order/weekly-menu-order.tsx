@@ -12,6 +12,7 @@ type Item = {
   price: number;
   note: string | null;
   imageUrl: string | null;
+  allergens?: string | null;
 };
 type Day = {
   dayIndex: number;
@@ -160,6 +161,9 @@ export default function WeeklyMenuOrder() {
                                 {item.note}
                               </p>
                             )}
+                            <p className="text-xs text-neutral-500 mt-2">
+                              Allergene: {item.allergens || "bitte erfragen"}
+                            </p>
                             <div className="flex items-center justify-between mt-3">
                               <span className="text-lg font-bold text-primary">
                                 {formatCurrency(item.price)}

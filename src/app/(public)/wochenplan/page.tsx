@@ -182,6 +182,9 @@ export default async function WochenplanPage({
                           </h3>
                           {item.note && <p className="text-base text-neutral-600 mt-1">{item.note}</p>}
                           <p className="text-lg tabular-nums text-neutral-900 mt-2">{formatCurrency(item.price)}</p>
+                          {item.allergens && (
+                            <p className="text-sm text-neutral-600 mt-1">Allergene: {item.allergens}</p>
+                          )}
                         </div>
                       </Link>
                     ))
@@ -192,7 +195,10 @@ export default async function WochenplanPage({
               </section>
             );
           })}
-          <div className="pt-10">
+          <p className="pt-8 text-base text-neutral-600 max-w-2xl">
+            Steht bei einem Gericht keine Allergen-Angabe, fragen Sie bitte an der Theke nach.
+          </p>
+          <div className="pt-8">
             <Link href="/bestellen?kategorie=wochenmenue" className="c-btn">
               Aus dem Wochenmenü bestellen
             </Link>
