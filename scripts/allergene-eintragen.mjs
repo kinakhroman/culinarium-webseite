@@ -1,6 +1,10 @@
 // Trägt Allergene und Ernährungs-Kennzeichen der festen Speisekarte ein (Stand 23.12.2026).
 // Grundlage: klassische Zubereitung, so mit dem Inhaber vereinbart. Die Küche hält sich an diese Rezepte.
-// Aufruf: node scripts/allergene-eintragen.mjs [--dry]   (liest MENU_API_KEY aus .env)
+// Aufruf: node scripts/allergene-eintragen.mjs [--dry] [--stand=datei.json]   (liest MENU_API_KEY aus .env)
+// ACHTUNG: PUT /api/menu/[id] setzt weggelassene Kennzeichen auf ihre Standardwerte zurück.
+// Deshalb schickt das Skript immer alle vier Kennzeichen mit: den bisherigen Stand, überschrieben
+// durch die Liste unten. --stand=datei.json nimmt den bisherigen Stand aus einer gespeicherten
+// Antwort von /api/menu statt von der Live-Seite.
 import fs from "node:fs";
 const BASE = "https://culinarium-berlin.de";
 const KEINE = "Keine kennzeichnungspflichtigen Allergene";
@@ -45,12 +49,21 @@ const unbekannt = Object.keys(D).filter((s) => !karte.some((i) => i.slug === s))
 console.log(`Gerichte der Karte: ${karte.length}, in der Liste: ${Object.keys(D).length}, ohne Eintrag: [${fehlend}], nicht gefunden: [${unbekannt}]`);
 if (fehlend.length || unbekannt.length) process.exit(1);
 if (dry) process.exit(0);
+const standArg = process.argv.find((x) => x.startsWith("--stand="));
+const stand = standArg ? JSON.parse(fs.readFileSync(standArg.slice(8), "utf8")) : menu;
+const alt = (item) => stand.find((i) => i.id === item.id) ?? item;
 let ok = 0;
 for (const item of karte) {
   const res = await fetch(`${BASE}/api/menu/${item.id}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json", "x-api-key": key },
-    body: JSON.stringify(D[item.slug]),
+    body: JSON.stringify({
+      isAvailable: alt(item).isAvailable,
+      isVegetarian: alt(item).isVegetarian,
+      isVegan: alt(item).isVegan,
+      isGlutenFree: alt(item).isGlutenFree,
+      ...D[item.slug],
+    }),
   });
   if (res.ok) ok++;
   else console.log("FEHLER", res.status, item.slug, (await res.text()).slice(0, 120));
