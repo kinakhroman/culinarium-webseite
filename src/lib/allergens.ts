@@ -36,12 +36,42 @@ const RULES: { match: RegExp; adds: Allergen[] }[] = [
   { match: /gulasch|bolognese|kartoffelsuppe/, adds: ["Sellerie"] },
 ];
 
+/** Eintrag für Gerichte, die nach üblicher Zubereitung keines der 14 Hauptallergene enthalten. */
+export const NO_ALLERGENS = "Keine der 14 Hauptallergene";
+
+/**
+ * Feste Angaben für Gerichte, auf die keine Regel passt (von Roman am 23.12.2026 bestätigt).
+ * Gilt nur für genau diese Namen. Neue Gerichte ohne Regel bleiben leer.
+ */
+const FIXED: Record<string, string> = Object.fromEntries(
+  (
+    [
+      [NO_ALLERGENS, [
+        "Gebackene Hähnchenkeulen", "Gebackene Hähnchenschenkel mit Champignons", "Hähnchen",
+        "Hähnchen mit Gemüse & Kartoffeln", "Hähnchenkeulen mit Gemüse und Kartoffeln",
+        "Hähnchenschenkel mit Champignons", "Hähnchenschenkel mit Gemüse & Kartoffeln",
+        "Hähnchenschenkel mit Gemüse und Kartoffeln", "Hähnchenunterschenkel mit Gemüse & Kartoffeln",
+        "Ofengebackene Hähnchenkeulen", "Gebackener Blumenkohl", "Gebackenes Ofengemüse",
+        "Geschmorte Auberginen", "Geschmorter Kohl", "Geschmorter Kohlrabi",
+        "Geschmorter Rosenkohl mit Gemüse", "Geschmorter Weißkohl", "Geschmortes Kraut",
+        "Ofengebackene Kartoffelviertel mit Kartoffeln", "Ofengebackene Zucchini",
+        "Ofengebackener Kohlrabi", "Ofengebackenes Gemüse", "Ofengemüse", "Ofenkartoffel-Viertel",
+        "Zucchini in Tomatensauce",
+      ]],
+      ["Milch", ["Hähnchen mit Ananas", "Hähnchenschenkel mit Ananas & Reis"]],
+      ["Sellerie", ["Chili con Carne mit Kartoffeln", "Chili con Carne mit Reis", "Chili con Carne mit Reis & Ofengemüse"]],
+      ["Milch, Sellerie", ["Chili con Carne, Reis & Hähnchen mit Ananas"]],
+      ["Senf, Sellerie", ["Rippchen in Tomatensauce", "Rippchen in Tomatensauce mit Kartoffeln"]],
+    ] as [string, string[]][]
+  ).flatMap(([value, names]) => names.map((n) => [n.toLowerCase(), value]))
+);
+
 export function deriveAllergens(dishName: string): string | null {
   const name = dishName.toLowerCase();
   const found = new Set<Allergen>();
   for (const rule of RULES) {
     if (rule.match.test(name)) rule.adds.forEach((a) => found.add(a));
   }
-  if (found.size === 0) return null;
+  if (found.size === 0) return FIXED[name.trim()] ?? null;
   return ORDER.filter((a) => found.has(a)).join(", ");
 }
