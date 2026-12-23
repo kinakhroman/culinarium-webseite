@@ -10,6 +10,8 @@ const LINKS = [
   { href: "/speisekarte", label: "Speisekarte" },
   { href: "/bestellen", label: "Online bestellen" },
   { href: "/baustellen-catering", label: "Baustellen-Catering" },
+  { href: "/baustellen-catering/imbisswagen", label: "Imbisswagen" },
+  { href: "/mittagessen-fuer-firmen", label: "Mittagessen für Firmen" },
   { href: "/ueber-uns", label: "Über uns" },
   { href: "/bewertungen", label: "Bewertungen" },
   { href: "/kontakt", label: "Kontakt" },

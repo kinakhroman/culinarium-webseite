@@ -1,26 +1,62 @@
 "use client";
 
-import { useState } from "react";
-import { Send, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { PREFILL_EVENT, type PrefillDetail } from "@/components/catering/price-calculator";
+import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/catering";
 
 type FormState = "idle" | "sending" | "sent" | "error";
 
-export function CateringInquiryForm() {
+const KINDS = {
+  lieferung: "Lieferung auf die Baustelle",
+  wagen: "Imbisswagen auf der Baustelle",
+  buero: "Mittagessen für Büro oder Firma",
+  offen: "Weiß ich noch nicht",
+} as const;
+
+export function CateringInquiryForm({ defaultKind = "lieferung" }: { defaultKind?: keyof typeof KINDS }) {
   const [state, setState] = useState<FormState>("idle");
+  const formRef = useRef<HTMLFormElement>(null);
+  const sentRef = useRef<HTMLHeadingElement>(null);
+
+  // Werte aus dem Preisrechner übernehmen, ohne eigene Eingaben zu überschreiben.
+  useEffect(() => {
+    const onPrefill = (e: Event) => {
+      const { people, message } = (e as CustomEvent<PrefillDetail>).detail;
+      const form = formRef.current;
+      if (!form) return;
+      const peopleField = form.elements.namedItem("people") as HTMLInputElement;
+      const messageField = form.elements.namedItem("message") as HTMLTextAreaElement;
+      peopleField.value = String(people);
+      if (!messageField.value || messageField.dataset.auto === messageField.value) {
+        messageField.value = message;
+        messageField.dataset.auto = message;
+      }
+    };
+    window.addEventListener(PREFILL_EVENT, onPrefill);
+    return () => window.removeEventListener(PREFILL_EVENT, onPrefill);
+  }, []);
+
+  useEffect(() => {
+    if (state === "sent") sentRef.current?.focus();
+  }, [state]);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setState("sending");
 
     const fd = new FormData(e.currentTarget);
+    const text = (name: string) => ((fd.get(name) as string) || "").trim() || undefined;
+    const kind = KINDS[fd.get("kind") as keyof typeof KINDS];
     const data = {
-      company: (fd.get("company") as string) || undefined,
-      contactName: fd.get("contactName") as string,
-      site: fd.get("site") as string,
-      people: (fd.get("people") as string) || undefined,
-      phone: fd.get("phone") as string,
-      email: (fd.get("email") as string) || undefined,
-      message: (fd.get("message") as string) || undefined,
+      company: text("company"),
+      contactName: text("contactName") ?? "",
+      site: text("site") ?? "",
+      people: text("people"),
+      phone: text("phone") ?? "",
+      email: text("email"),
+      // Die Art der Anfrage steht vorn in der Nachricht: so kommt sie überall mit an.
+      message: [`Gewünscht: ${kind}`, text("message")].filter(Boolean).join("\n"),
     };
 
     try {
@@ -29,12 +65,7 @@ export function CateringInquiryForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
-      if (res.ok) {
-        setState("sent");
-        (e.target as HTMLFormElement).reset();
-      } else {
-        setState("error");
-      }
+      setState(res.ok ? "sent" : "error");
     } catch {
       setState("error");
     }
@@ -42,20 +73,19 @@ export function CateringInquiryForm() {
 
   if (state === "sent") {
     return (
-      <div className="rounded-2xl bg-paper/10 border border-paper/20 p-8 text-center">
-        <CheckCircle2 className="h-14 w-14 text-ember mx-auto mb-4" />
-        <h3 className="font-display text-2xl font-semibold text-paper mb-2">
-          Anfrage ist raus!
-        </h3>
-        <p className="text-paper/75 leading-relaxed">
-          Vielen Dank. Wir melden uns in der Regel noch am selben Werktag bei
-          Ihnen – telefonisch oder per E-Mail – und besprechen Mengen, Lieferzeit
-          und Konditionen.
-        </p>
-        <button
-          onClick={() => setState("idle")}
-          className="mt-6 text-sm font-bold text-ember hover:text-paper transition-colors"
+      <div className="border-t border-neutral-900 pt-6">
+        <h3
+          ref={sentRef}
+          tabIndex={-1}
+          className="font-heading text-[28px] leading-tight text-neutral-900 focus:outline-none"
         >
+          Ihre Anfrage ist da
+        </h3>
+        <p className="mt-4 text-lg leading-relaxed text-neutral-700">
+          Vielen Dank. Wir melden uns in der Regel noch am selben Werktag und besprechen Mengen, Lieferzeit und
+          Preis.
+        </p>
+        <button type="button" onClick={() => setState("idle")} className="c-btn c-btn--ghost mt-6">
           Weitere Anfrage senden
         </button>
       </div>
@@ -63,95 +93,79 @@ export function CateringInquiryForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <Field label="Firma" name="company" placeholder="z. B. Mustermann Bau GmbH" />
-        <Field label="Ansprechpartner" name="contactName" placeholder="Vor- und Nachname" required />
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <Field label="Baustelle / Ort" name="site" placeholder="Adresse oder Stadtteil" required />
-        <Field label="Personen (ca.)" name="people" placeholder="z. B. 12" inputMode="numeric" />
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <Field label="Telefon" name="phone" type="tel" placeholder="Für Rückruf" required />
-        <Field label="E-Mail" name="email" type="email" placeholder="optional" />
-      </div>
-
+    <form ref={formRef} onSubmit={handleSubmit} className="space-y-5">
       <div>
-        <label htmlFor="message" className="block text-sm font-bold text-paper/90 mb-1.5">
-          Nachricht
-        </label>
+        <Label name="kind">Worum geht es?</Label>
+        <select id="kind" name="kind" defaultValue={defaultKind} className="c-field">
+          {Object.entries(KINDS).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <Field label="Ansprechpartner" name="contactName" autoComplete="name" required minLength={2} />
+        <Field label="Firma" name="company" autoComplete="organization" />
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <Field label="Baustelle oder Adresse" name="site" placeholder="Straße oder Stadtteil" required minLength={2} />
+        <Field label="Personen, ungefähr" name="people" inputMode="numeric" />
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <Field label="Telefon" name="phone" type="tel" autoComplete="tel" required minLength={5} />
+        <Field label="E-Mail" name="email" type="email" autoComplete="email" />
+      </div>
+      <div>
+        <Label name="message">Nachricht</Label>
         <textarea
           id="message"
           name="message"
           rows={3}
-          placeholder="Wie oft, ab wann, besondere Wünsche (z. B. vegetarisch / halal)?"
-          className="w-full rounded-xl bg-paper/95 border border-transparent px-4 py-3 text-ink placeholder:text-ink/60 outline-none transition-all focus:border-ember focus:ring-2 focus:ring-ember/30"
+          placeholder="Ab wann, wie oft, besondere Wünsche"
+          className="c-field"
         />
       </div>
 
       {state === "error" && (
-        <div className="flex items-center gap-2 text-ember text-sm font-semibold">
-          <AlertCircle className="h-4 w-4 shrink-0" />
-          Etwas ist schiefgelaufen. Bitte rufen Sie uns kurz an – wir helfen sofort.
-        </div>
+        <p role="alert" className="text-base text-primary-dark">
+          Die Anfrage konnte nicht gesendet werden. Bitte versuchen Sie es noch einmal oder rufen Sie an:{" "}
+          <a href={`tel:${PHONE_TEL}`} className="underline underline-offset-4">
+            {PHONE_DISPLAY}
+          </a>
+        </p>
       )}
 
-      <button
-        type="submit"
-        disabled={state === "sending"}
-        className="w-full flex items-center justify-center gap-2 rounded-xl bg-ember hover:brightness-105 disabled:opacity-70 px-6 py-4 text-base font-bold text-ink transition-all active:scale-[0.99]"
-      >
-        {state === "sending" ? (
-          <>
-            <Loader2 className="h-5 w-5 animate-spin" /> Wird gesendet…
-          </>
-        ) : (
-          <>
-            <Send className="h-5 w-5" /> Unverbindlich anfragen
-          </>
-        )}
+      <button type="submit" disabled={state === "sending"} className="c-btn w-full disabled:opacity-70">
+        {state === "sending" ? "Wird gesendet" : "Unverbindlich anfragen"}
       </button>
-      <p className="text-sm text-paper/80 text-center">
-        Kostenlos &amp; unverbindlich. Wir nutzen Ihre Daten nur zur Bearbeitung
-        der Anfrage.
+      <p className="text-base text-neutral-600">
+        Felder mit * brauchen wir für den Rückruf. Ihre Angaben nutzen wir nur für die Anfrage, mehr dazu im{" "}
+        <Link href="/datenschutz" className="underline underline-offset-4">
+          Datenschutz
+        </Link>
+        .
       </p>
     </form>
   );
 }
 
-function Field({
-  label,
-  name,
-  placeholder,
-  type = "text",
-  required = false,
-  inputMode,
-}: {
-  label: string;
-  name: string;
-  placeholder?: string;
-  type?: string;
-  required?: boolean;
-  inputMode?: "numeric" | "text" | "tel" | "email";
-}) {
+function Label({ name, children }: { name: string; children: React.ReactNode }) {
+  return (
+    <label htmlFor={name} className="block text-base font-medium text-neutral-900 mb-1.5">
+      {children}
+    </label>
+  );
+}
+
+function Field({ label, name, required, ...rest }: { label: string; name: string } & React.InputHTMLAttributes<HTMLInputElement>) {
   return (
     <div>
-      <label htmlFor={name} className="block text-sm font-bold text-paper/90 mb-1.5">
+      <Label name={name}>
         {label}
-        {required && <span className="text-ember"> *</span>}
-      </label>
-      <input
-        id={name}
-        name={name}
-        type={type}
-        required={required}
-        inputMode={inputMode}
-        placeholder={placeholder}
-        className="w-full rounded-xl bg-paper/95 border border-transparent px-4 py-3 text-ink placeholder:text-ink/60 outline-none transition-all focus:border-ember focus:ring-2 focus:ring-ember/30"
-      />
+        {required && <span className="text-primary"> *</span>}
+      </Label>
+      <input id={name} name={name} required={required} className="c-field" {...rest} />
     </div>
   );
 }

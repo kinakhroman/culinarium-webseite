@@ -132,8 +132,8 @@ const WAYS = [
   {
     title: "Liefern lassen",
     text: "Für Büros und Teams in der Umgebung liefern wir ab 50 € Bestellwert zur gewünschten Zeit.",
-    href: "/bestellen",
-    cta: "Lieferung bestellen",
+    href: "/mittagessen-fuer-firmen",
+    cta: "Mittagessen für Firmen",
     image: "/images/menu/haehnchen-curry.png",
     alt: "Hähnchen-Curry mit Reis in der Schale",
   },

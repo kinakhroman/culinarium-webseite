@@ -1,143 +1,122 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, Coffee, Flame, UtensilsCrossed, CupSoda } from "lucide-react";
-import { Footer } from "@/components/layout/footer";
+import { ArrowRight } from "lucide-react";
+import { CateringShell } from "@/components/catering/shell";
+import { H2, JsonLd } from "@/components/catering/blocks";
+import { CATERING_PATHS, PHONE_DISPLAY, PHONE_TEL, SETS, breadcrumbJsonLd, type CateringItem } from "@/lib/catering";
+import { cateringMetadata } from "@/lib/catering-metadata";
+import { SITE_URL } from "@/lib/seo";
+import { formatCurrency } from "@/lib/utils";
 
-const PHONE_DISPLAY = "030 56553364";
-const PHONE_TEL = "+493056553364";
+const INQUIRY = `${CATERING_PATHS.baustelle}#anfrage`;
 
-export const metadata: Metadata = {
-  title: {
-    absolute: "Speisekarte Baustellen-Catering | Culinarium am Bau",
-  },
+export const metadata = cateringMetadata({
+  title: "Speisekarte Baustellen-Catering Berlin mit Preisen | Culinarium",
   description:
-    "Die komplette Auswahl für die Baustelle: Frühstück, Snacks & Fastfood, warme Mittagsküche wie in der Kantine und Getränke – deftig, schnell und preiswert geliefert.",
-};
+    "Preise für die Baustelle: belegtes Brötchen 1,50 €, Currywurst mit Pommes 4 €, warmes Mittagessen 6 €, Sets ab 3 €. Geliefert in Berlin und Brandenburg.",
+  image: "/images/catering/set-burger.png",
+  imageAlt: "Burger mit Pommes und Softdrink auf einem Holztisch vor einem Gerüst",
+});
 
-type Item = { name: string; price: string; img: string; tag?: string };
-type Group = { id: string; label: string; title: string; sub: string; icon: typeof Coffee; items: Item[] };
-type SetItem = { name: string; items: string; price: string; old: string; img: string };
-
-const SETS: SetItem[] = [
-  { name: "Frühstücks-Menü", items: "Bauernfrühstück + Kaffee + Softdrink", price: "7,00 €", old: "8,50 €", img: "/images/catering/set-fruehstueck.png" },
-  { name: "Burger-Menü", items: "Burger + Pommes + Softdrink", price: "7,50 €", old: "9,00 €", img: "/images/catering/set-burger.png" },
-  { name: "Currywurst-Menü", items: "Currywurst mit Pommes + Softdrink", price: "5,00 €", old: "5,50 €", img: "/images/catering/set-currywurst.png" },
-  { name: "Würstchen-Menü", items: "Pommes mit Würstchen + Softdrink", price: "4,50 €", old: "5,00 €", img: "/images/catering/set-wuerstchen.png" },
-  { name: "Snack-Menü", items: "Bulette mit Schrippe + Kaffee", price: "3,90 €", old: "4,50 €", img: "/images/catering/set-snack.png" },
-  { name: "Würstchen-Snack", items: "Würstchen + Softdrink", price: "3,00 €", old: "3,50 €", img: "/images/catering/set-wuerstchen-snack.png" },
-];
+type Group = { id: string; label: string; sub: string; items: CateringItem[] };
 
 const GROUPS: Group[] = [
   {
     id: "fruehstueck",
     label: "Frühstück & Kaffee",
-    title: "Guter Start in den Tag",
-    sub: "Damit auf der Baustelle keiner mit leerem Magen anfangen muss.",
-    icon: Coffee,
+    sub: "Für den Start in den Tag, ab 1,50 €.",
     items: [
-      { name: "Caffè to go „Aroma Crema“", price: "2,00 €", img: "/images/catering/kaffee-to-go.png" },
-      { name: "Belegtes Brötchen", price: "1,50 €", img: "/images/catering/belegtes-broetchen.png" },
-      { name: "Bauernfrühstück", price: "5,00 €", img: "/images/catering/bauernfruehstueck.png" },
+      { name: "Caffè to go „Aroma Crema“", price: 2, img: "/images/catering/kaffee-to-go.png" },
+      { name: "Belegtes Brötchen", price: 1.5, img: "/images/catering/belegtes-broetchen.png" },
+      { name: "Bauernfrühstück", price: 5, img: "/images/catering/bauernfruehstueck.png" },
     ],
   },
   {
     id: "snacks",
     label: "Snacks & Fastfood",
-    title: "Deftig, schnell & preiswert",
-    sub: "Die schnelle Stärkung für zwischendurch – direkt vom Wagen aufs Gerüst.",
-    icon: Flame,
+    sub: "Deftig und schnell gegessen, auch am Imbisswagen.",
     items: [
-      { name: "Bulette mit Schrippe", price: "2,50 €", img: "/images/catering/bulette.png" },
-      { name: "Würstchen", price: "2,00 €", img: "/images/catering/wuerstchen.png" },
-      { name: "Pommes", price: "2,50 €", img: "/images/catering/pommes.png" },
-      { name: "Pommes mit Würstchen", price: "3,50 €", img: "/images/catering/pommes-wuerstchen.png" },
-      { name: "Currywurst", price: "3,00 €", img: "/images/catering/currywurst.png" },
-      { name: "Currywurst mit Pommes", price: "4,00 €", img: "/images/catering/currywurst-pommes.png" },
-      { name: "Burger", price: "5,00 €", img: "/images/catering/burger.png" },
+      { name: "Bulette mit Schrippe", price: 2.5, img: "/images/catering/bulette.png" },
+      { name: "Würstchen", price: 2, img: "/images/catering/wuerstchen.png" },
+      { name: "Pommes", price: 2.5, img: "/images/catering/pommes.png" },
+      { name: "Pommes mit Würstchen", price: 3.5, img: "/images/catering/pommes-wuerstchen.png" },
+      { name: "Currywurst", price: 3, img: "/images/catering/currywurst.png" },
+      { name: "Currywurst mit Pommes", price: 4, img: "/images/catering/currywurst-pommes.png" },
+      { name: "Burger", price: 5, img: "/images/catering/burger.png" },
     ],
   },
   {
     id: "warm",
     label: "Warme Mittagsküche",
-    title: "Wie in der Kantine – 6,00 €",
-    sub: "Vollwertige, täglich wechselnde Gerichte, warm auf die Baustelle geliefert. Auswahl je nach Tageskarte.",
-    icon: UtensilsCrossed,
+    sub: "Warm auf die Baustelle geliefert. Was es am Tag gibt, wechselt und wird vorher abgesprochen.",
     items: [
-      { name: "Wiener Schnitzel mit Pommes", price: "6,00 €", img: "/images/catering/schnitzel.png" },
-      { name: "Gulasch mit Kartoffeln", price: "6,00 €", img: "/images/catering/gulasch.png" },
-      { name: "Königsberger Klopse", price: "6,00 €", img: "/images/catering/klopse.png" },
-      { name: "Frikadellen mit Kartoffelsalat", price: "6,00 €", img: "/images/menu/frikadellen-mit-kartoffelsalat.png" },
-      { name: "Bratwurst mit Sauerkraut", price: "6,00 €", img: "/images/menu/bratwurst-mit-sauerkraut.png" },
-      { name: "Spaghetti Bolognese", price: "6,00 €", img: "/images/menu/spaghetti-bolognese.png" },
-      { name: "Gemüse-Curry mit Reis", price: "6,00 €", img: "/images/menu/gemuese-curry.png", tag: "vegetarisch" },
-      { name: "Soljanka (Teller)", price: "4,50 €", img: "/images/menu/soljanka.png" },
+      { name: "Schnitzel mit Pommes", price: 6, img: "/images/catering/schnitzel.png" },
+      { name: "Gulasch mit Kartoffeln", price: 6, img: "/images/catering/gulasch.png" },
+      { name: "Königsberger Klopse", price: 6, img: "/images/catering/klopse.png" },
+      { name: "Frikadellen mit Kartoffelsalat", price: 6, img: "/images/menu/frikadellen-mit-kartoffelsalat.png" },
+      { name: "Bratwurst mit Sauerkraut", price: 6, img: "/images/menu/bratwurst-mit-sauerkraut.png" },
+      { name: "Spaghetti Bolognese", price: 6, img: "/images/menu/spaghetti-bolognese.png" },
+      { name: "Gemüse-Curry mit Reis", price: 6, img: "/images/menu/gemuese-curry.png", tag: "vegetarisch" },
+      { name: "Soljanka (Teller)", price: 4.5, img: "/images/menu/soljanka.png" },
     ],
   },
   {
     id: "getraenke",
     label: "Getränke",
-    title: "Was zum Runterspülen",
-    sub: "Kalt und gut gekühlt – passend zum Essen mitbestellt.",
-    icon: CupSoda,
+    sub: "Zum Essen dazubestellen.",
     items: [
-      { name: "Softdrink (Cola / Fanta)", price: "1,50 €", img: "/images/catering/softdrink.png" },
-      { name: "Apfelschorle", price: "1,50 €", img: "/images/menu/apfelschorle.png" },
-      { name: "Mineralwasser", price: "1,00 €", img: "/images/menu/mineralwasser.png" },
-      { name: "Kaffee", price: "2,00 €", img: "/images/menu/kaffee.png" },
+      { name: "Softdrink (Cola / Fanta)", price: 1.5, img: "/images/catering/softdrink.png" },
+      { name: "Apfelschorle", price: 1.5, img: "/images/menu/apfelschorle.png" },
+      { name: "Mineralwasser", price: 1, img: "/images/menu/mineralwasser.png" },
+      { name: "Kaffee", price: 2, img: "/images/menu/kaffee.png" },
     ],
   },
 ];
 
-const H2 = "font-heading text-[28px] md:text-[40px] leading-tight text-neutral-900";
+const MENU_JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "Menu",
+  name: "Speisekarte Baustellen-Catering",
+  url: `${SITE_URL}${CATERING_PATHS.karte}`,
+  inLanguage: "de",
+  provider: { "@id": `${SITE_URL}/#restaurant` },
+  hasMenuSection: [
+    { label: "Menüs und Sets", items: SETS.map((s) => ({ name: s.name, price: s.price, text: s.items })) },
+    ...GROUPS.map((g) => ({ label: g.label, items: g.items.map((i) => ({ name: i.name, price: i.price, text: undefined })) })),
+  ].map((section) => ({
+    "@type": "MenuSection",
+    name: section.label,
+    hasMenuItem: section.items.map((i) => ({
+      "@type": "MenuItem",
+      name: i.name,
+      ...(i.text ? { description: i.text } : {}),
+      offers: { "@type": "Offer", price: i.price.toFixed(2), priceCurrency: "EUR" },
+    })),
+  })),
+};
 
 export default function CateringSpeisekartePage() {
   return (
-    <div className="bg-warm-50 text-neutral-900">
-      {/* ===== Kopf: wie auf der Catering-Seite ===== */}
-      <header className="sticky top-0 z-50 bg-warm-50 border-b border-neutral-200">
-        <div className="c-wrap flex items-center justify-between h-16 md:h-[72px]">
-          <Link href="/" className="flex items-center gap-3 shrink-0" aria-label="Culinarium, zur Startseite">
-            <Image
-              src="/images/logo-emblem.png"
-              alt=""
-              width={44}
-              height={44}
-              className="w-10 h-10 md:w-11 md:h-11 object-contain"
-            />
-            <span className="flex flex-col leading-none">
-              <span className="font-heading text-[22px] md:text-2xl font-medium text-neutral-900 tracking-tight">
-                Culinarium
-              </span>
-              <span className="text-[11px] text-neutral-500 mt-1">am Bau</span>
-            </span>
-          </Link>
-          <div className="flex items-center gap-2 sm:gap-6">
-            <a href={`tel:${PHONE_TEL}`} className="hidden sm:block py-3 text-[15px] text-neutral-900">
-              <span className="c-link">{PHONE_DISPLAY}</span>
-            </a>
-            <Link href="/baustellen-catering#anfrage" className="c-btn">
-              <span className="sm:hidden">Anfragen</span>
-              <span className="hidden sm:inline">Bedarf anfragen</span>
-            </Link>
-          </div>
-        </div>
-      </header>
-
-      <main id="inhalt">
+    <CateringShell inquiryHref={INQUIRY}>
+        <JsonLd
+          data={[
+            MENU_JSON_LD,
+            breadcrumbJsonLd([
+              { name: "Startseite", path: "" },
+              { name: "Baustellen-Catering", path: CATERING_PATHS.baustelle },
+              { name: "Speisekarte", path: CATERING_PATHS.karte },
+            ]),
+          ]}
+        />
         {/* ===== Einstieg mit Sprungmarken ===== */}
         <section className="c-wrap pt-10 md:pt-14 pb-12 md:pb-16">
-          <Link href="/baustellen-catering" className="inline-flex items-center gap-2 text-base text-neutral-900 py-2">
-            <ArrowLeft className="h-4 w-4" aria-hidden />
-            <span className="c-link">Zurück zum Baustellen-Catering</span>
-          </Link>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-6 mt-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-6">
             <h1 className="lg:col-span-7 font-heading text-[34px] leading-[1.08] md:text-[52px] md:leading-[1.04] text-neutral-900">
               Speisekarte für die Baustelle
             </h1>
             <p className="lg:col-span-5 text-lg md:text-xl leading-relaxed text-neutral-700 lg:pt-2">
-              Von Kaffee &amp; Brötchen morgens über Currywurst &amp; Burger mittags bis zur warmen
-              Kantinenküche – alles frisch zubereitet und direkt zu euch geliefert.
+              Kaffee und Brötchen am Morgen, Currywurst und Burger in der Pause, dazu warme Gerichte wie in der
+              Kantine. Wir liefern in Berlin und Brandenburg.
             </p>
           </div>
           <nav className="mt-10 flex flex-wrap gap-x-8 gap-y-1 border-t border-neutral-300 pt-4" aria-label="Abschnitte der Speisekarte">
@@ -156,10 +135,9 @@ export default function CateringSpeisekartePage() {
         <section id="sets" className="scroll-mt-24 bg-warm-100 py-16 md:py-24">
           <div className="c-wrap">
             <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10 md:mb-14">
-              <h2 className={H2}>Menüs und Sets: im Set sparen</h2>
+              <h2 className={H2}>Menüs und Sets</h2>
               <p className="text-base text-neutral-700 max-w-sm">
-                Beliebte Kombinationen – immer günstiger als einzeln. Ideal für die Sammelbestellung der ganzen
-                Kolonne.
+                Im Set ist alles günstiger als einzeln bestellt.
               </p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-12">
@@ -177,10 +155,10 @@ export default function CateringSpeisekartePage() {
                   <h3 className="font-heading text-[22px] md:text-2xl leading-snug text-neutral-900 mt-5">{name}</h3>
                   <p className="text-base text-neutral-700 mt-1">{items}</p>
                   <p className="mt-3 flex items-baseline gap-3 tabular-nums">
-                    <span className="text-xl font-medium text-primary">{price}</span>
+                    <span className="text-xl font-medium text-primary">{formatCurrency(price)}</span>
                     <span className="text-base text-neutral-600">
                       <span className="sr-only">statt einzeln </span>
-                      <s>{old}</s>
+                      <s>{formatCurrency(old)}</s>
                     </span>
                   </p>
                 </div>
@@ -190,12 +168,12 @@ export default function CateringSpeisekartePage() {
         </section>
 
         {/* ===== Kategorien ===== */}
-        {GROUPS.map(({ id, label, title, sub, items }) => (
+        {GROUPS.map(({ id, label, sub, items }) => (
           <section key={id} id={id} className="scroll-mt-24 py-16 md:py-24 even:bg-warm-100">
             <div className="c-wrap">
               <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10 md:mb-14">
                 <h2 className={H2}>
-                  {label}: {title}
+                  {label}
                 </h2>
                 <p className="text-base text-neutral-700 max-w-sm">{sub}</p>
               </div>
@@ -215,7 +193,7 @@ export default function CateringSpeisekartePage() {
                       {name}
                     </h3>
                     <p className="text-base tabular-nums text-neutral-700 mt-1">
-                      {price}
+                      {formatCurrency(price)}
                       {tag && <span className="text-accent"> · {tag}</span>}
                     </p>
                   </div>
@@ -229,15 +207,15 @@ export default function CateringSpeisekartePage() {
         <section className="bg-brand py-20 md:py-28">
           <div className="c-wrap grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-8 lg:items-end">
             <h2 className="lg:col-span-7 font-heading text-[34px] leading-[1.08] md:text-[52px] md:leading-[1.04] text-warm-50">
-              Hunger gemacht? Dann fragt uns an.
+              Angebot für Ihre Baustelle
             </h2>
             <div className="lg:col-span-5">
               <p className="text-lg leading-relaxed text-warm-100">
-                Sagt uns, wie viele ihr seid und wo gebaut wird – wir machen euch ein faires Angebot mit
-                Sammelbestellung und Sammelrechnung.
+                Schreiben Sie uns, wie viele Leute Sie sind und wo gebaut wird. Sie bekommen einen Preis und eine
+                feste Lieferzeit, abgerechnet wird über eine Sammelrechnung.
               </p>
               <div className="mt-6 flex flex-col sm:flex-row sm:items-center gap-x-6 gap-y-3">
-                <Link href="/baustellen-catering#anfrage" className="c-btn c-btn--light">
+                <Link href={INQUIRY} className="c-btn c-btn--light">
                   Bedarf anfragen
                   <ArrowRight className="h-4 w-4" aria-hidden />
                 </Link>
@@ -246,15 +224,12 @@ export default function CateringSpeisekartePage() {
                 </a>
               </div>
               <p className="mt-6 text-sm text-warm-100">
-                Richtpreise inkl. MwSt. – finale Preise, Mengen &amp; Mengenrabatte stimmen wir individuell mit
-                euch ab.
+                Richtpreise inkl. MwSt. Mengenrabatte stimmen wir einzeln mit Ihnen ab. Allergene nennen wir Ihnen
+                vor der Bestellung am Telefon.
               </p>
             </div>
           </div>
         </section>
-      </main>
-
-      <Footer />
-    </div>
+    </CateringShell>
   );
 }

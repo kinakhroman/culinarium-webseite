@@ -471,3 +471,88 @@ a:hover .c-arrow {
   color: var(--color-neutral-500);
   opacity: 1;
 }
+
+/* ─── Catering-Seiten: Fragen zum Aufklappen, Formular, Preisrechner ─── */
+.c-faq summary {
+  list-style: none;
+}
+.c-faq summary::-webkit-details-marker {
+  display: none;
+}
+.c-faq__sign {
+  position: relative;
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.c-faq__sign::before,
+.c-faq__sign::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 0;
+  width: 14px;
+  height: 1.5px;
+  background: var(--color-primary);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.c-faq__sign::after {
+  transform: rotate(90deg);
+}
+.c-faq[open] .c-faq__sign::after {
+  transform: rotate(0deg);
+}
+
+.c-field {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-neutral-400);
+  border-radius: 0.375rem;
+  background: #fff;
+  color: var(--color-neutral-900);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.c-field:focus {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+
+.c-range {
+  appearance: none;
+  width: 100%;
+  height: 2.75rem;
+  background: transparent;
+  cursor: pointer;
+}
+.c-range::-webkit-slider-runnable-track {
+  height: 3px;
+  background: var(--color-neutral-400);
+}
+.c-range::-moz-range-track {
+  height: 3px;
+  background: var(--color-neutral-400);
+}
+.c-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 26px;
+  height: 26px;
+  margin-top: -11.5px;
+  border-radius: 999px;
+  background: var(--color-primary);
+}
+.c-range::-moz-range-thumb {
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c-faq__sign::before,
+  .c-faq__sign::after {
+    transition: none;
+  }
+}
