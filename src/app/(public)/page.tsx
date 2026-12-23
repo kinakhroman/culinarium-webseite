@@ -18,22 +18,31 @@ function berlinNow(): Date {
   return new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Berlin" }));
 }
 
-/** Gerichte von der Karte mit Foto: die ersten vier fürs Raster, der Rest läuft im Fotoband. */
+/** Reihenfolge der Kategorien auf der Startseite: Hauptgerichte zuerst, Getränke zuletzt. */
+const CATEGORY_ORDER = ["hauptgerichte", "vorspeisen", "salate", "desserts", "beilagen", "getraenke"];
+
+/**
+ * Gerichte der festen Speisekarte mit Foto: die ersten vier fürs Raster, der Rest läuft im Fotoband.
+ * Alte Wochenmenü-Gerichte gehören nicht hierher, sie stehen im Wochenplan.
+ */
 async function getMenuItemsWithPhoto(skipIds: Set<string>) {
   try {
     const items = await db.menuItem.findMany({
-      where: { isAvailable: true },
+      where: { isAvailable: true, category: { isActive: true, slug: { not: "wochenmenue" } } },
       include: { category: { select: { slug: true } } },
-      take: 24,
       orderBy: { sortOrder: "asc" },
     });
+    const rank = (slug: string) => {
+      const i = CATEGORY_ORDER.indexOf(slug);
+      return i === -1 ? CATEGORY_ORDER.length : i;
+    };
+    items.sort((a, b) => rank(a.category.slug) - rank(b.category.slug) || a.sortOrder - b.sortOrder);
     // Nur Gerichte mit Foto zeigen, damit keine Kachel leer bleibt.
     return items
       .map((item) => ({
         ...item,
         image: item.imageUrl || menuImage(item.slug),
-        // Gerichte der festen Karte haben eine eigene Seite, Wochenmenü-Gerichte nicht.
-        href: item.category.slug === "wochenmenue" ? "/bestellen" : `/speisekarte/${item.slug}`,
+        href: `/speisekarte/${item.slug}`,
       }))
       .filter((item) => !!item.image && !skipIds.has(item.id));
   } catch {
