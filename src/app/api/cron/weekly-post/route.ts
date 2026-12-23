@@ -5,6 +5,7 @@ import { getWeekPlanRows } from "@/lib/menu-db";
 import { getWeekStart, toISODateLocal, formatWeekRange, DAYS_DE } from "@/lib/utils";
 import { generateCaptions } from "@/lib/ai-content";
 import { postToBoth, metaConfigured } from "@/lib/social-publish";
+import { addAllergens, weeklyAllergenBlock, WEEKLY_ALLERGEN_FALLBACK } from "@/lib/allergen-caption";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
@@ -85,6 +86,13 @@ async function run() {
       facebook: `Das erwartet euch nächste Woche (${weekRange}) bei Culinarium am Biesenhorst:\n${lines}\n\nFrisch gekocht, Mo–Fr. Vorbestellen unter culinarium-berlin.de. #Mittagstisch #Wochenmenü`,
     };
   }
+
+  // Allergene je Gericht fest anhängen (nicht der KI überlassen)
+  const allergenBlock = weeklyAllergenBlock(rows);
+  captions = {
+    instagram: addAllergens(captions.instagram, allergenBlock, WEEKLY_ALLERGEN_FALLBACK),
+    facebook: addAllergens(captions.facebook, allergenBlock, WEEKLY_ALLERGEN_FALLBACK),
+  };
 
   const results = await postToBoth(captions.instagram, posterUrl);
   for (const r of results) {

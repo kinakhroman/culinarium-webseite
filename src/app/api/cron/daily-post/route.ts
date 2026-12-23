@@ -5,6 +5,7 @@ import { getWeekPlanRows } from "@/lib/menu-db";
 import { getWeekStart, DAYS_DE, formatCurrency, slugify } from "@/lib/utils";
 import { generateDailyCaption } from "@/lib/ai-content";
 import { postToBoth, postStoryToInstagram, metaConfigured } from "@/lib/social-publish";
+import { addAllergens, dailyAllergenLine } from "@/lib/allergen-caption";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
@@ -84,6 +85,13 @@ async function run() {
       facebook: `Heute (${dayName}) frisch in unserer Küche: ${dish.name}${priceTxt}.${noteTxt} Kommt vorbei oder bestellt vor unter culinarium-berlin.de. #Mittagstisch #Kantine`,
     };
   }
+
+  // Allergene des Tagesgerichts fest anhängen (nicht der KI überlassen)
+  const allergenLine = dailyAllergenLine(dish.allergens);
+  captions = {
+    instagram: addAllergens(captions.instagram, allergenLine),
+    facebook: addAllergens(captions.facebook, allergenLine),
+  };
 
   // 1) Feed auf IG + FB (Gericht-Foto), 2) IG-Story mit gebrandeter
   // Tages-Grafik (Foto + "Heute nur X €" + 14-Uhr-Restportionen-Hinweis)

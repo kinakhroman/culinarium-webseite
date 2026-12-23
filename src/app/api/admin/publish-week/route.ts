@@ -7,6 +7,8 @@ import { generateDishPhoto } from "@/lib/ai-image";
 import { scheduleSelfRestart } from "@/lib/self-restart";
 import { postToBoth } from "@/lib/social-publish";
 import { formatWeekRange, slugify } from "@/lib/utils";
+import { getWeekPlanRows } from "@/lib/menu-db";
+import { addAllergens, weeklyAllergenBlock, WEEKLY_ALLERGEN_FALLBACK } from "@/lib/allergen-caption";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300; // Übersetzung + Fotos + Posten kann dauern
@@ -132,6 +134,12 @@ export async function POST(req: Request) {
   let captions: { instagram: string; facebook: string } | null = null;
   try {
     captions = await generateCaptions(items, weekRange);
+    // Allergene je Gericht fest anhängen (Stand der Datenbank, nicht der KI überlassen)
+    const allergenBlock = weeklyAllergenBlock(await getWeekPlanRows(weekStart));
+    captions = {
+      instagram: addAllergens(captions.instagram, allergenBlock, WEEKLY_ALLERGEN_FALLBACK),
+      facebook: addAllergens(captions.facebook, allergenBlock, WEEKLY_ALLERGEN_FALLBACK),
+    };
     steps.captions = { ok: true };
   } catch (e) {
     steps.captions = { ok: false, error: e instanceof Error ? e.message : "Fehler" };
