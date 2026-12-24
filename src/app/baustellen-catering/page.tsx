@@ -45,10 +45,10 @@ export const metadata = cateringMetadata({
 const WHATSAPP_TEXT = "Hallo Culinarium, wir interessieren uns für einen Imbisswagen auf unserer Baustelle.";
 
 const FACTS = [
-  "Steht auf Ihrem Gelände",
+  "Der Wagen steht bereit",
   "Jeder zahlt selbst, bar oder mit Karte",
   "Keine Vorbestellung",
-  "Sie stellen den Platz",
+  "Wir bringen ihn, Sie stellen den Platz",
 ];
 
 const PROBLEMS = [
@@ -76,8 +76,8 @@ const STEPS = [
     text: "Wir klären mit Ihnen Standort, Zufahrt, Strom und Wasser, dazu Tage und Pausenzeiten.",
   },
   {
-    title: "Wagen aufstellen",
-    text: "Zum vereinbarten Termin steht der Wagen auf dem Gelände.",
+    title: "Wagen bringen",
+    text: "Wir bringen den Wagen zum vereinbarten Termin und stellen ihn auf dem Gelände auf.",
   },
   {
     title: "Verkaufen",
@@ -104,6 +104,10 @@ const FAQS: Faq[] = [
   {
     q: "Liefern Sie auch Essen auf die Baustelle?",
     a: "Nein. Wir stellen einen Wagen auf das Gelände und verkaufen dort. Niemand muss Bestellungen sammeln oder am Vortag Bescheid geben.",
+  },
+  {
+    q: "Ab wann kann der Wagen kommen?",
+    a: "Der Wagen ist da und kann gebracht werden. Den Termin legen wir mit Ihnen fest, sobald Standplatz, Zufahrt und Strom geklärt sind.",
   },
   {
     q: "Was kostet der Imbisswagen den Bauherrn?",
@@ -186,7 +190,7 @@ export default async function BaustellenCateringPage() {
         facts={FACTS}
       >
         <p className="text-lg md:text-xl leading-relaxed text-neutral-700">
-          Wir stellen einen Wagen auf Ihr Gelände und verkaufen dort Frühstück, Imbiss und warmes Mittagessen.
+          Wir bringen unseren Wagen auf Ihr Gelände und verkaufen dort Frühstück, Imbiss und warmes Mittagessen.
           Jeder holt sich in der Pause, was er möchte, und zahlt selbst.
         </p>
         <div className="mt-6 flex flex-col sm:flex-row gap-3">
