@@ -1,4 +1,5 @@
 import { SOCIAL_LINKS } from "@/lib/constants";
+import { CLOSED_DAYS } from "@/lib/closure";
 
 /** Die eine Adresse der Webseite (ohne www, ohne Schrägstrich am Ende). */
 export const SITE_URL = "https://culinarium-berlin.de";
@@ -42,6 +43,14 @@ export const RESTAURANT_JSON_LD = {
       closes: "14:00",
     },
   ],
+  // Gleiche Uhrzeit für opens und closes heißt laut Google: ganztägig geschlossen.
+  specialOpeningHoursSpecification: CLOSED_DAYS.map((day) => ({
+    "@type": "OpeningHoursSpecification",
+    validFrom: day,
+    validThrough: day,
+    opens: "00:00",
+    closes: "00:00",
+  })),
   menu: `${SITE_URL}/speisekarte`,
   hasMenu: `${SITE_URL}/wochenplan`,
   potentialAction: {

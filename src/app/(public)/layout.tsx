@@ -1,6 +1,10 @@
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
+import { ClosureNotice } from "@/components/closure-notice";
 import { MobileOrderBar } from "@/components/mobile-order-bar";
+
+// Der Hinweis zu Schließtagen hängt vom heutigen Datum ab, darf also nicht beim Build einfrieren.
+export const dynamic = "force-dynamic";
 
 export default function PublicLayout({
   children,
@@ -9,6 +13,7 @@ export default function PublicLayout({
 }) {
   return (
     <>
+      <ClosureNotice />
       <Header />
       <main id="inhalt" className="min-h-screen">{children}</main>
       <Footer />

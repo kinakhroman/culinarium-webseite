@@ -7,16 +7,12 @@ import { formatCurrency, formatWeekRange, getWeekStart, toISODateLocal, DAYS_DE 
 import { getInstagramPosts } from "@/lib/instagram";
 import { InstagramFeed } from "@/components/instagram-feed";
 import { InView } from "@/components/in-view";
+import { berlinNow, openStatus } from "@/lib/closure";
 
 export const dynamic = "force-dynamic";
 
 const MAPS_URL =
   "https://www.google.com/maps/search/?api=1&query=Culinarium+am+Biesenhorst%2C+Am+alten+Flugplatz+100%2C+10318+Berlin";
-
-/** Jetzt in Berliner Zeit – der Server läuft nicht zwingend in dieser Zeitzone. */
-function berlinNow(): Date {
-  return new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Berlin" }));
-}
 
 /** Reihenfolge der Kategorien auf der Startseite: Hauptgerichte zuerst, Getränke zuletzt. */
 const CATEGORY_ORDER = ["hauptgerichte", "vorspeisen", "salate", "desserts", "beilagen", "getraenke"];
@@ -108,16 +104,6 @@ function groupByDay(rows: WeekPlanRow[]) {
     map.set(r.dayOfWeek, list);
   }
   return [...map.entries()].sort((a, b) => a[0] - b[0]).map(([day, items]) => ({ day, items }));
-}
-
-function openStatus(now: Date) {
-  const day = now.getDay();
-  const minutes = now.getHours() * 60 + now.getMinutes();
-  const weekday = day >= 1 && day <= 5;
-  if (weekday && minutes >= 360 && minutes < 840) return { open: true, text: "Heute bis 14 Uhr geöffnet" };
-  if (weekday && minutes < 360) return { open: false, text: "Öffnet heute um 6 Uhr" };
-  if (day >= 1 && day <= 4) return { open: false, text: "Öffnet morgen um 6 Uhr" };
-  return { open: false, text: "Öffnet Montag um 6 Uhr" };
 }
 
 const WAYS = [

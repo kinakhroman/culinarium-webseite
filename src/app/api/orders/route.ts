@@ -5,6 +5,7 @@ import { orderSchema } from "@/lib/validators";
 import { generateOrderNumber } from "@/lib/utils";
 import { sendTelegramMessage, formatOrderTelegramMessage } from "@/lib/telegram";
 import { sendMail } from "@/lib/mailer";
+import { berlinNow, closureNotice, isClosedDay } from "@/lib/closure";
 import { getStripe, isStripeEnabled } from "@/lib/stripe";
 
 const NOTIFY_EMAIL = "info@culinarium-berlin.de";
@@ -28,6 +29,15 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  // Bestellungen gelten immer für heute (die Kasse kennt nur eine Uhrzeit, kein Datum).
+  const now = berlinNow();
+  if (isClosedDay(now)) {
+    return NextResponse.json(
+      { error: `Heute können wir keine Bestellung annehmen. ${closureNotice(now) ?? "Wir haben geschlossen."}` },
+      { status: 409 }
+    );
+  }
+
   const session = await auth();
   const isGuest = !session?.user;
 
