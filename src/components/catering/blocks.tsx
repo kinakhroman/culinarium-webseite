@@ -34,19 +34,27 @@ export function CateringHero({
   alt,
   title,
   facts,
+  photoClass = "md:h-[50vh] max-h-[500px]",
+  photoPosition = "",
+  photoNote,
   children,
 }: {
   image: string;
   alt: string;
   title: string;
   facts: string[];
+  /** Höhe des Fotos ab Tablet, falls ein Motiv mehr Platz braucht */
+  photoClass?: string;
+  photoPosition?: string;
+  photoNote?: string;
   children: ReactNode;
 }) {
   return (
     <section>
-      <div className="relative h-[34vh] min-h-[240px] max-h-[500px] md:h-[50vh] overflow-hidden bg-warm-100">
-        <Image src={image} alt={alt} fill priority sizes="100vw" className="object-cover c-enter-photo" />
+      <div className={`relative h-[34vh] min-h-[240px] overflow-hidden bg-warm-100 ${photoClass}`}>
+        <Image src={image} alt={alt} fill priority sizes="100vw" className={`object-cover ${photoPosition} c-enter-photo`} />
       </div>
+      {photoNote && <p className="c-wrap pt-3 text-sm text-neutral-600">{photoNote}</p>}
       <div className="c-wrap grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-6 pt-8 pb-12 md:pt-10 md:pb-16">
         <h1
           className="c-enter lg:col-span-7 font-heading text-[34px] leading-[1.08] md:text-[52px] md:leading-[1.04] text-neutral-900"

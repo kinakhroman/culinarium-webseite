@@ -38,8 +38,8 @@ const DESCRIPTION =
 export const metadata = cateringMetadata({
   title: "Baustellen-Catering Berlin: Imbisswagen für die Baustelle",
   description: DESCRIPTION,
-  image: "/images/catering/truck.png",
-  imageAlt: "Imbisswagen mit offener Verkaufsklappe zwischen Baukränen",
+  image: "/images/catering/wagen-culinarium.jpg",
+  imageAlt: "Weißer Culinarium-Verkaufswagen auf einer Baustelle, ein Koch reicht einem Bauarbeiter das Essen",
 });
 
 const WHATSAPP_TEXT = "Hallo Culinarium, wir interessieren uns für einen Imbisswagen auf unserer Baustelle.";
@@ -169,7 +169,7 @@ export default async function BaustellenCateringPage() {
             serviceType: "Baustellen-Catering, Imbisswagen, mobile Baustellenverpflegung",
             description: DESCRIPTION,
             path: PATH,
-            image: "/images/catering/truck.png",
+            image: "/images/catering/wagen-culinarium.jpg",
             offers: [
               { name: "Warmes Mittagessen", price: WARM_MEAL_PRICE },
               ...SETS.map((s) => ({ name: s.name, description: s.items, price: s.price })),
@@ -184,8 +184,11 @@ export default async function BaustellenCateringPage() {
       />
 
       <CateringHero
-        image="/images/catering/truck.png"
-        alt="Imbisswagen mit offener Verkaufsklappe zwischen Baukränen"
+        image="/images/catering/wagen-culinarium.jpg"
+        alt="Weißer Culinarium-Verkaufswagen auf einer Baustelle, ein Koch reicht einem Bauarbeiter das Essen"
+        photoClass="md:h-[62vh] max-h-[640px]"
+        photoPosition="object-[50%_30%]"
+        photoNote="Gestaltungsbeispiel: So sieht der Wagen mit unserer Beschriftung aus."
         title="Baustellen-Catering in Berlin: der Imbisswagen auf Ihrer Baustelle"
         facts={FACTS}
       >

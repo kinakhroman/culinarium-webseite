@@ -142,8 +142,8 @@ const WAYS = [
     text: "Wir stellen einen Wagen auf Ihr Gelände und verkaufen dort Frühstück, Imbiss und Mittagessen.",
     href: "/baustellen-catering",
     cta: "Imbisswagen ansehen",
-    image: "/images/catering/truck.png",
-    alt: "Imbisswagen mit offener Verkaufsklappe zwischen Baukränen",
+    image: "/images/catering/wagen-culinarium.jpg",
+    alt: "Weißer Culinarium-Verkaufswagen auf einer Baustelle, ein Koch reicht einem Bauarbeiter das Essen",
   },
 ];
 
