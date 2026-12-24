@@ -9,7 +9,7 @@ import { SITE_URL } from "@/lib/seo";
 const PATH = CATERING_PATHS.ratgeber;
 const TITLE = "Verpflegung auf der Baustelle: Pausen, Regeln, Checkliste";
 const DESCRIPTION =
-  "Wie lang muss die Pause sein, was muss der Arbeitgeber auf der Baustelle stellen und wie kommt warmes Essen an? Mit Checkliste und Bestellvorlage für Poliere.";
+  "Wie lang muss die Pause sein, was muss der Arbeitgeber auf der Baustelle stellen und wie kommt warmes Essen an? Mit Checkliste für Bauleiter und Poliere.";
 const PUBLISHED = "2026-12-24";
 
 export const metadata = cateringMetadata({
@@ -52,20 +52,20 @@ const WAYS = [
   },
   {
     title: "Imbisswagen aufstellen",
-    text: "Jeder kauft selbst, niemand muss sammeln. Das lohnt sich erst, wenn viele Leute auf der Baustelle sind, und es braucht einen befestigten Platz.",
+    text: "Jeder kauft selbst, niemand muss sammeln oder vorbestellen. Das lohnt sich, wenn viele Leute auf der Baustelle sind, und es braucht einen befestigten Platz. So machen wir es.",
   },
 ];
 
 const CHECKLIST = [
   "Pausenzeit festlegen und an alle weitergeben",
-  "Klären, wer bestellt und wer ihn vertritt",
-  "Abfragen, wer vegetarisch isst, kein Schwein isst oder Allergien hat",
-  "Übergabeort bestimmen: Tor, Container oder Pausenraum",
-  "Handynummer für den Fahrer hinterlegen",
+  "Standplatz bestimmen, am besten innerhalb des Bauzauns",
+  "Zufahrt prüfen: Breite, Untergrund, Kräne und Lieferverkehr",
+  "Strom und Wasser am Standplatz klären",
+  "Einverständnis von Bauherr oder Eigentümer einholen",
+  "Einen Ansprechpartner auf der Baustelle benennen",
   "Für Tische, Sitzplätze und eine Waschgelegenheit sorgen",
   "Trinkwasser bereitstellen, im Sommer mehr davon",
-  "Festlegen, wer zahlt: die Firma, jeder selbst oder beide anteilig",
-  "Müllsäcke für Verpackungen hinstellen",
+  "Mülleimer für Verpackungen aufstellen",
 ];
 
 export default function RatgeberPage() {
@@ -118,7 +118,6 @@ export default function RatgeberPage() {
               ["#wege", "Vier Wege zum Essen"],
               ["#warm", "Essen warm halten"],
               ["#checkliste", "Checkliste"],
-              ["#vorlage", "Bestellvorlage"],
             ].map(([href, label]) => (
               <li key={href}>
                 <a href={href} className="inline-block py-2 text-base text-neutral-900">
@@ -207,8 +206,7 @@ export default function RatgeberPage() {
               ))}
             </div>
             <div className="mt-10 flex flex-col sm:flex-row gap-x-8">
-              <ArrowLink href={CATERING_PATHS.baustelle}>Lieferung auf die Baustelle</ArrowLink>
-              <ArrowLink href={CATERING_PATHS.wagen}>Imbisswagen für die Baustelle</ArrowLink>
+              <ArrowLink href={CATERING_PATHS.baustelle}>Imbisswagen für die Baustelle</ArrowLink>
             </div>
           </div>
         </section>
@@ -222,9 +220,9 @@ export default function RatgeberPage() {
                 mindestens 60 Grad zu halten. In lauwarmem Essen können sich Keime vermehren.
               </p>
               <p>
-                Für die Baustelle heißt das: Die Lieferung sollte zur Pause kommen und nicht eine Stunde vorher.
-                Behälter bleiben zu, bis gegessen wird. Verschiebt sich die Pause, rufen Sie den Lieferdienst an,
-                bevor er losfährt.
+                Wird Essen fertig gebracht, sollte es zur Pause kommen und nicht eine Stunde vorher, und die
+                Behälter bleiben zu, bis gegessen wird. Am Wagen kommt das Essen direkt aus der Warmhaltung auf den
+                Teller.
               </p>
             </div>
           </div>
@@ -232,30 +230,8 @@ export default function RatgeberPage() {
 
         <section id="checkliste" className="py-16 md:py-24 scroll-mt-16">
           <div className="c-wrap grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-8">
-            <h2 className={`${H2} lg:col-span-4`}>Checkliste vor dem ersten Tag</h2>
+            <h2 className={`${H2} lg:col-span-4`}>Checkliste für den Imbisswagen</h2>
             <LineList items={CHECKLIST} className="lg:col-span-7 lg:col-start-6" />
-          </div>
-        </section>
-
-        <section id="vorlage" className="bg-warm-100 py-16 md:py-24 scroll-mt-16">
-          <div className="c-wrap grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-8">
-            <div className="lg:col-span-4">
-              <h2 className={H2}>Vorlage für die Bestellung</h2>
-              <p className="mt-6 text-lg leading-relaxed text-neutral-700">
-                Zum Kopieren in WhatsApp oder in eine E-Mail. Je vollständiger die Nachricht, desto weniger
-                Rückfragen.
-              </p>
-            </div>
-            <blockquote className="lg:col-span-7 lg:col-start-6 bg-warm-50 p-6 md:p-10 text-lg leading-relaxed text-neutral-900 whitespace-pre-line">
-              {`Hallo, wir brauchen morgen Mittagessen:
-
-Baustelle: Musterstraße 1, Tor 2
-Uhrzeit: 12:00 Uhr
-Anzahl: 12 Essen, davon 2 vegetarisch und 3 ohne Schwein
-Allergien: 1 Person ohne Milch
-Ansprechpartner vor Ort: Name und Handynummer
-Rechnung an: Firma und Adresse`}
-            </blockquote>
           </div>
         </section>
       </article>
@@ -279,14 +255,14 @@ Rechnung an: Firma und Adresse`}
       <section className="bg-brand py-20 md:py-28">
         <div className="c-wrap grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-8 lg:items-end">
           <h2 className="lg:col-span-7 font-heading text-[34px] leading-[1.08] md:text-[52px] md:leading-[1.04] text-warm-50">
-            Sollen wir für Ihre Baustelle kochen?
+            Sollen wir den Wagen bei Ihnen aufstellen?
           </h2>
           <div className="lg:col-span-5">
             <p className="text-lg leading-relaxed text-warm-100">
-              Wir liefern in Berlin und Brandenburg, ein warmes Mittagessen kostet als Richtpreis 6,00 €.
+              Wir stellen ihn auf Baustellen in Berlin und Brandenburg. Ein warmes Mittagsgericht kostet als Richtpreis 6,00 €.
             </p>
             <a href={`${CATERING_PATHS.baustelle}#anfrage`} className="c-btn c-btn--light mt-6">
-              Angebot anfragen
+              Imbisswagen anfragen
               <ArrowRight className="h-4 w-4" aria-hidden />
             </a>
           </div>

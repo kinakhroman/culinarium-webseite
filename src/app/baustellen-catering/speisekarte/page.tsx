@@ -13,7 +13,7 @@ const INQUIRY = `${CATERING_PATHS.baustelle}#anfrage`;
 export const metadata = cateringMetadata({
   title: "Speisekarte Baustellen-Catering Berlin mit Preisen | Culinarium",
   description:
-    "Preise für die Baustelle: belegtes Brötchen 1,50 €, Currywurst mit Pommes 4 €, warmes Mittagessen 6 €, Sets ab 3 €. Geliefert in Berlin und Brandenburg.",
+    "Preise für die Baustelle: belegtes Brötchen 1,50 €, Currywurst mit Pommes 4 €, warmes Mittagessen 6 €, Sets ab 3 €. Verkauf am Imbisswagen in Berlin.",
   image: "/images/catering/set-burger.png",
   imageAlt: "Burger mit Pommes und Softdrink auf einem Holztisch vor einem Gerüst",
 });
@@ -34,7 +34,7 @@ const GROUPS: Group[] = [
   {
     id: "snacks",
     label: "Snacks & Fastfood",
-    sub: "Deftig und schnell gegessen, auch am Imbisswagen.",
+    sub: "Deftig und schnell gegessen.",
     items: [
       { name: "Bulette mit Schrippe", price: 2.5, img: "/images/catering/bulette.png" },
       { name: "Würstchen", price: 2, img: "/images/catering/wuerstchen.png" },
@@ -48,7 +48,7 @@ const GROUPS: Group[] = [
   {
     id: "warm",
     label: "Warme Mittagsküche",
-    sub: "Warm auf die Baustelle geliefert. Was es am Tag gibt, wechselt und wird vorher abgesprochen.",
+    sub: "Was es am Wagen gibt, wechselt und wird vorher abgesprochen.",
     items: [
       { name: "Schnitzel mit Pommes", price: 6, img: "/images/catering/schnitzel.png" },
       { name: "Gulasch mit Kartoffeln", price: 6, img: "/images/catering/gulasch.png" },
@@ -63,7 +63,7 @@ const GROUPS: Group[] = [
   {
     id: "getraenke",
     label: "Getränke",
-    sub: "Zum Essen dazubestellen.",
+    sub: "Kalt und warm.",
     items: [
       { name: "Softdrink (Cola / Fanta)", price: 1.5, img: "/images/catering/softdrink.png" },
       { name: "Apfelschorle", price: 1.5, img: "/images/menu/apfelschorle.png" },
@@ -112,11 +112,11 @@ export default function CateringSpeisekartePage() {
         <section className="c-wrap pt-10 md:pt-14 pb-12 md:pb-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-6">
             <h1 className="lg:col-span-7 font-heading text-[34px] leading-[1.08] md:text-[52px] md:leading-[1.04] text-neutral-900">
-              Speisekarte für die Baustelle
+              Speisekarte am Imbisswagen
             </h1>
             <p className="lg:col-span-5 text-lg md:text-xl leading-relaxed text-neutral-700 lg:pt-2">
               Kaffee und Brötchen am Morgen, Currywurst und Burger in der Pause, dazu warme Gerichte wie in der
-              Kantine. Wir liefern in Berlin und Brandenburg.
+              Kantine. Verkauft wird direkt am Wagen auf der Baustelle.
             </p>
           </div>
           <nav className="mt-10 flex flex-wrap gap-x-8 gap-y-1 border-t border-neutral-300 pt-4" aria-label="Abschnitte der Speisekarte">
@@ -207,16 +207,16 @@ export default function CateringSpeisekartePage() {
         <section className="bg-brand py-20 md:py-28">
           <div className="c-wrap grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-8 lg:items-end">
             <h2 className="lg:col-span-7 font-heading text-[34px] leading-[1.08] md:text-[52px] md:leading-[1.04] text-warm-50">
-              Angebot für Ihre Baustelle
+              Den Wagen auf Ihre Baustelle holen
             </h2>
             <div className="lg:col-span-5">
               <p className="text-lg leading-relaxed text-warm-100">
-                Schreiben Sie uns, wie viele Leute Sie sind und wo gebaut wird. Sie bekommen einen Preis und eine
-                feste Lieferzeit, abgerechnet wird über eine Sammelrechnung.
+                Schreiben Sie uns, wo gebaut wird und wie viele Leute dort arbeiten. Am Wagen zahlt jeder selbst,
+                bar oder mit Karte.
               </p>
               <div className="mt-6 flex flex-col sm:flex-row sm:items-center gap-x-6 gap-y-3">
                 <Link href={INQUIRY} className="c-btn c-btn--light">
-                  Bedarf anfragen
+                  Imbisswagen anfragen
                   <ArrowRight className="h-4 w-4" aria-hidden />
                 </Link>
                 <a href={`tel:${PHONE_TEL}`} className="py-2 text-base text-warm-50">
@@ -224,8 +224,7 @@ export default function CateringSpeisekartePage() {
                 </a>
               </div>
               <p className="mt-6 text-sm text-warm-100">
-                Richtpreise inkl. MwSt. Mengenrabatte stimmen wir einzeln mit Ihnen ab. Allergene nennen wir Ihnen
-                vor der Bestellung am Telefon.
+                Richtpreise inkl. MwSt. Allergene nennen wir Ihnen am Wagen oder vorher am Telefon.
               </p>
             </div>
           </div>

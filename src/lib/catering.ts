@@ -2,7 +2,7 @@ import { SITE_URL } from "@/lib/seo";
 
 /**
  * Alle Angaben zum Catering an einer Stelle: Kontakt, Preise, Sets, Gebiet.
- * Ändert sich ein Preis, reicht die Änderung hier; Seiten, Rechner und die
+ * Ändert sich ein Preis, reicht die Änderung hier; Seiten und die
  * Daten für Google ziehen nach.
  */
 export const PHONE_DISPLAY = "030 56553364";
@@ -17,20 +17,18 @@ export function whatsappLink(text: string): string {
 export const CATERING_PATHS = {
   baustelle: "/baustellen-catering",
   karte: "/baustellen-catering/speisekarte",
-  wagen: "/baustellen-catering/imbisswagen",
   ratgeber: "/baustellen-catering/ratgeber",
   firmen: "/mittagessen-fuer-firmen",
 } as const;
 
 export const CATERING_NAV = [
-  { label: "Baustelle", href: CATERING_PATHS.baustelle },
-  { label: "Imbisswagen", href: CATERING_PATHS.wagen },
+  { label: "Imbisswagen", href: CATERING_PATHS.baustelle },
   { label: "Büro und Firmen", href: CATERING_PATHS.firmen },
   { label: "Speisekarte", href: CATERING_PATHS.karte },
   { label: "Ratgeber", href: CATERING_PATHS.ratgeber },
 ];
 
-/** Richtpreis für ein warmes Mittagessen beim Catering, inkl. MwSt. */
+/** Richtpreis für ein warmes Mittagessen am Wagen, inkl. MwSt. */
 export const WARM_MEAL_PRICE = 6;
 
 export type CateringItem = { name: string; price: number; img: string; tag?: string };

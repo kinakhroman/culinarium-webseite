@@ -8,7 +8,7 @@ import { cateringMetadata } from "@/lib/catering-metadata";
 
 const PATH = CATERING_PATHS.firmen;
 const DESCRIPTION =
-  "Mittagessen für Firmen in Berlin: frisch gekocht in Karlshorst, ins Büro geliefert. Online ab 50 € Bestellwert oder regelmäßig mit einer Sammelrechnung.";
+  "Mittagessen für Firmen in Berlin: frisch gekocht in Karlshorst, online bestellen und ab 50 € ins Büro liefern lassen oder in der Kantine abholen.";
 
 export const metadata = cateringMetadata({
   title: "Mittagessen für Firmen und Büros in Berlin | Culinarium",
@@ -19,23 +19,23 @@ export const metadata = cateringMetadata({
 
 const OPTIONS = [
   {
-    title: "Ab und zu: online bestellen",
-    text: "Gut für einen Teamtag oder eine Besprechung.",
+    title: "Online bestellen",
+    text: "Gut für das Mittagessen im Team oder eine Besprechung.",
     points: [
       "Gerichte aus Wochenplan und Speisekarte wählen",
       "Lieferung ab 50 € Bestellwert, Liefergebühr 3,50 €",
-      "Lieferzeit selbst festlegen, online bezahlen",
+      "Uhrzeit selbst festlegen, online bezahlen",
       "Kein Kundenkonto nötig",
     ],
   },
   {
-    title: "Regelmäßig: feste Lieferung",
-    text: "Gut, wenn Ihr Team jede Woche bei uns isst.",
+    title: "In die Kantine kommen",
+    text: "Gut, wenn Sie in Karlshorst oder in der Nähe arbeiten.",
     points: [
-      "Feste Liefertage und eine feste Uhrzeit",
-      "Bestellung bis 16 Uhr am Vortag",
-      "Eine Sammelrechnung am Monatsende, Paket oder Abo",
-      "Preis nach Absprache, je nach Menge und Ort",
+      "Montag bis Freitag von 6 bis 14 Uhr",
+      "Mittagsgericht ab 6,90 €",
+      "Vor Ort essen oder mitnehmen",
+      "Für die Abholung online vorbestellen",
     ],
   },
 ];
@@ -43,15 +43,11 @@ const OPTIONS = [
 const FAQS: Faq[] = [
   {
     q: "Was kostet das Mittagessen pro Person?",
-    a: "Das Mittagsgericht aus dem Wochenplan kostet ab 6,90 €. Bei der Online-Bestellung kommen 3,50 € Liefergebühr für die ganze Bestellung dazu. Für regelmäßige Lieferungen machen wir Ihnen einen eigenen Preis.",
+    a: "Das Mittagsgericht aus dem Wochenplan kostet ab 6,90 €. Bei der Online-Bestellung kommen 3,50 € Liefergebühr für die ganze Bestellung dazu.",
   },
   {
     q: "Ab wie vielen Personen liefern Sie?",
     a: "Online zählt der Bestellwert: Geliefert wird ab 50 €, das sind etwa acht Mittagsgerichte. Kleinere Bestellungen können Sie in unserer Kantine in Karlshorst abholen.",
-  },
-  {
-    q: "Können wir auf Rechnung bestellen?",
-    a: "Bei regelmäßigen Lieferungen ja, dann bekommt die Firma eine Sammelrechnung. Einzelne Online-Bestellungen mit Lieferung bezahlen Sie direkt beim Bestellen.",
   },
   {
     q: "Kann jeder im Team etwas anderes essen?",
@@ -86,26 +82,26 @@ export default function FirmenPage() {
         image="/images/menu/hero-bright.png"
         alt="Gedeckter Tisch mit Schnitzel, Suppe, Curry, Salat und Brot"
         title="Mittagessen für Firmen und Büros in Berlin"
-        facts={["Mittagsgericht ab 6,90 €", "Online ab 50 € Bestellwert", "Feste Lieferzeit", "Montag bis Freitag"]}
+        facts={["Mittagsgericht ab 6,90 €", "Online ab 50 € Bestellwert", "Uhrzeit selbst wählen", "Montag bis Freitag"]}
       >
         <p className="text-lg md:text-xl leading-relaxed text-neutral-700">
           Keine eigene Kantine im Haus? Wir kochen jeden Werktag in Karlshorst und bringen Ihrem Team das
-          Mittagessen ins Büro, in die Werkstatt oder in den Bauleitungscontainer.
+          Mittagessen ins Büro oder in die Werkstatt.
         </p>
         <div className="mt-6 flex flex-col sm:flex-row gap-3">
-          <a href="#anfrage" className="c-btn">
-            Regelmäßig liefern lassen
+          <Link href="/bestellen" className="c-btn">
+            Online bestellen
             <ArrowRight className="h-4 w-4" aria-hidden />
-          </a>
-          <Link href="/bestellen" className="c-btn c-btn--ghost">
-            Einmal online bestellen
           </Link>
+          <a href="#anfrage" className="c-btn c-btn--ghost">
+            Frage stellen
+          </a>
         </div>
       </CateringHero>
 
       <section className="py-20 md:py-28">
         <div className="c-wrap">
-          <h2 className={`${H2} mb-10 md:mb-14`}>Einmal bestellen oder jede Woche</h2>
+          <h2 className={`${H2} mb-10 md:mb-14`}>Bestellen oder vorbeikommen</h2>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-6 gap-y-12">
             {OPTIONS.map(({ title, text, points }) => (
               <div key={title}>
@@ -156,8 +152,8 @@ export default function FirmenPage() {
       <FaqSection title="Fragen von Firmen" faqs={FAQS} />
 
       <InquirySection
-        title="Lieferung für Ihr Team anfragen"
-        text="Wie viele sind Sie, an welchen Tagen und wohin soll das Essen? Mit diesen Angaben machen wir Ihnen ein Angebot. Die Anfrage bindet Sie nicht."
+        title="Fragen zum Essen für Ihr Team"
+        text="Sie planen eine größere Bestellung oder wollen etwas wissen, bevor Sie bestellen? Schreiben Sie uns oder rufen Sie an."
         whatsappText="Hallo Culinarium, wir interessieren uns für Mittagessen für unsere Firma."
         kind="buero"
       />

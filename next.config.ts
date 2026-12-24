@@ -35,6 +35,12 @@ const nextConfig: NextConfig = {
     webpackBuildWorker: false,
     memoryBasedWorkersCount: false,
   },
+  // Die Imbisswagen-Seite ist in der Catering-Hauptseite aufgegangen (24.12.2026).
+  async redirects() {
+    return [
+      { source: "/baustellen-catering/imbisswagen", destination: "/baustellen-catering", permanent: true },
+    ];
+  },
   images: {
     remotePatterns: [
       {

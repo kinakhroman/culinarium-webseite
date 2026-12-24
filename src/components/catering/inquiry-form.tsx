@@ -2,40 +2,19 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { PREFILL_EVENT, type PrefillDetail } from "@/components/catering/price-calculator";
 import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/catering";
 
 type FormState = "idle" | "sending" | "sent" | "error";
 
 const KINDS = {
-  lieferung: "Lieferung auf die Baustelle",
   wagen: "Imbisswagen auf der Baustelle",
   buero: "Mittagessen für Büro oder Firma",
   offen: "Weiß ich noch nicht",
 } as const;
 
-export function CateringInquiryForm({ defaultKind = "lieferung" }: { defaultKind?: keyof typeof KINDS }) {
+export function CateringInquiryForm({ defaultKind = "wagen" }: { defaultKind?: keyof typeof KINDS }) {
   const [state, setState] = useState<FormState>("idle");
-  const formRef = useRef<HTMLFormElement>(null);
   const sentRef = useRef<HTMLHeadingElement>(null);
-
-  // Werte aus dem Preisrechner übernehmen, ohne eigene Eingaben zu überschreiben.
-  useEffect(() => {
-    const onPrefill = (e: Event) => {
-      const { people, message } = (e as CustomEvent<PrefillDetail>).detail;
-      const form = formRef.current;
-      if (!form) return;
-      const peopleField = form.elements.namedItem("people") as HTMLInputElement;
-      const messageField = form.elements.namedItem("message") as HTMLTextAreaElement;
-      peopleField.value = String(people);
-      if (!messageField.value || messageField.dataset.auto === messageField.value) {
-        messageField.value = message;
-        messageField.dataset.auto = message;
-      }
-    };
-    window.addEventListener(PREFILL_EVENT, onPrefill);
-    return () => window.removeEventListener(PREFILL_EVENT, onPrefill);
-  }, []);
 
   useEffect(() => {
     if (state === "sent") sentRef.current?.focus();
@@ -82,8 +61,8 @@ export function CateringInquiryForm({ defaultKind = "lieferung" }: { defaultKind
           Ihre Anfrage ist da
         </h3>
         <p className="mt-4 text-lg leading-relaxed text-neutral-700">
-          Vielen Dank. Wir melden uns in der Regel noch am selben Werktag und besprechen Mengen, Lieferzeit und
-          Preis.
+          Vielen Dank. Wir melden uns in der Regel noch am selben Werktag und besprechen den
+          Rest mit Ihnen.
         </p>
         <button type="button" onClick={() => setState("idle")} className="c-btn c-btn--ghost mt-6">
           Weitere Anfrage senden
@@ -93,7 +72,7 @@ export function CateringInquiryForm({ defaultKind = "lieferung" }: { defaultKind
   }
 
   return (
-    <form ref={formRef} onSubmit={handleSubmit} className="space-y-5">
+    <form onSubmit={handleSubmit} className="space-y-5">
       <div>
         <Label name="kind">Worum geht es?</Label>
         <select id="kind" name="kind" defaultValue={defaultKind} className="c-field">

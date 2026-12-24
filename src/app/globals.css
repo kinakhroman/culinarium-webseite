@@ -519,37 +519,6 @@ a:hover .c-arrow {
   outline-offset: 1px;
 }
 
-.c-range {
-  appearance: none;
-  width: 100%;
-  height: 2.75rem;
-  background: transparent;
-  cursor: pointer;
-}
-.c-range::-webkit-slider-runnable-track {
-  height: 3px;
-  background: var(--color-neutral-400);
-}
-.c-range::-moz-range-track {
-  height: 3px;
-  background: var(--color-neutral-400);
-}
-.c-range::-webkit-slider-thumb {
-  appearance: none;
-  width: 26px;
-  height: 26px;
-  margin-top: -11.5px;
-  border-radius: 999px;
-  background: var(--color-primary);
-}
-.c-range::-moz-range-thumb {
-  width: 26px;
-  height: 26px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--color-primary);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .c-faq__sign::before,
   .c-faq__sign::after {

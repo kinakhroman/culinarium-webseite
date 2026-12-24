@@ -138,12 +138,12 @@ const WAYS = [
     alt: "Hähnchen-Curry mit Reis in der Schale",
   },
   {
-    title: "Catering für die Baustelle",
-    text: "Warme Menüs und Sets für ganze Kolonnen, täglich direkt auf die Baustelle gebracht.",
+    title: "Imbisswagen für die Baustelle",
+    text: "Wir stellen einen Wagen auf Ihr Gelände und verkaufen dort Frühstück, Imbiss und Mittagessen.",
     href: "/baustellen-catering",
-    cta: "Baustellen-Catering ansehen",
-    image: "/images/catering/uebergabe.png",
-    alt: "Übergabe von warmem Essen an Bauarbeiter auf der Baustelle",
+    cta: "Imbisswagen ansehen",
+    image: "/images/catering/truck.png",
+    alt: "Imbisswagen mit offener Verkaufsklappe zwischen Baukränen",
   },
 ];
 
@@ -410,7 +410,7 @@ export default async function HomePage() {
       <section className="bg-warm-50 pb-20 md:pb-28">
         <div className="c-wrap">
           <h2 className="font-heading text-[28px] md:text-[40px] leading-tight text-neutral-900 mb-10 md:mb-14">
-            Abholen, liefern lassen oder Catering buchen
+            Abholen, liefern lassen oder den Wagen holen
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-x-6 gap-y-12">
             {WAYS.map((way) => (

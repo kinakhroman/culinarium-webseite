@@ -13,7 +13,6 @@ const PAGES: { path: string; changeFrequency: "daily" | "weekly" | "monthly" | "
   { path: "/speisekarte", changeFrequency: "weekly", priority: 0.8 },
   { path: "/bestellen", changeFrequency: "daily", priority: 0.8 },
   { path: "/baustellen-catering", changeFrequency: "monthly", priority: 0.8 },
-  { path: "/baustellen-catering/imbisswagen", changeFrequency: "monthly", priority: 0.7 },
   { path: "/baustellen-catering/ratgeber", changeFrequency: "monthly", priority: 0.6 },
   { path: "/baustellen-catering/speisekarte", changeFrequency: "monthly", priority: 0.6 },
   { path: "/mittagessen-fuer-firmen", changeFrequency: "monthly", priority: 0.8 },

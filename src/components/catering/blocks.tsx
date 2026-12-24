@@ -111,7 +111,7 @@ export function InquirySection({
   title: string;
   text: string;
   whatsappText: string;
-  kind: "lieferung" | "wagen" | "buero";
+  kind: "wagen" | "buero";
 }) {
   return (
     <section id="anfrage" className="bg-warm-100 py-20 md:py-28 scroll-mt-16">
