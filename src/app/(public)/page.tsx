@@ -8,11 +8,9 @@ import { getInstagramPosts } from "@/lib/instagram";
 import { InstagramFeed } from "@/components/instagram-feed";
 import { InView } from "@/components/in-view";
 import { berlinNow, openStatus } from "@/lib/closure";
+import { MAPS_URL } from "@/lib/constants";
 
 export const dynamic = "force-dynamic";
-
-const MAPS_URL =
-  "https://www.google.com/maps/search/?api=1&query=Culinarium+am+Biesenhorst%2C+Am+alten+Flugplatz+100%2C+10318+Berlin";
 
 /** Reihenfolge der Kategorien auf der Startseite: Hauptgerichte zuerst, Getränke zuletzt. */
 const CATEGORY_ORDER = ["hauptgerichte", "vorspeisen", "salate", "desserts", "beilagen", "getraenke"];

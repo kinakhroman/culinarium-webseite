@@ -32,6 +32,12 @@ export const SOCIAL_LINKS = {
   facebook: "https://www.facebook.com/Culinariumambiesenhorst",
 };
 
+/**
+ * Direkter Link auf das eigene Google-Profil. Keine Namenssuche verwenden:
+ * Bei Google gibt es einen leeren Doppeleintrag mit gleichem Namen, den die Suche bevorzugt.
+ */
+export const MAPS_URL = "https://www.google.com/maps?cid=15165234035043832159";
+
 export const NAV_ITEMS = [
   // Startseite = Logo, Bestellen = Knopf rechts: beide stehen nicht noch einmal als Wort im Menü.
   { label: "Wochenplan", href: "/wochenplan" },

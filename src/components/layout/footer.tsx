@@ -1,8 +1,5 @@
 import Link from "next/link";
-import { SOCIAL_LINKS } from "@/lib/constants";
-
-const MAPS_URL =
-  "https://www.google.com/maps/search/?api=1&query=Culinarium+am+Biesenhorst%2C+Am+alten+Flugplatz+100%2C+10318+Berlin";
+import { MAPS_URL, SOCIAL_LINKS } from "@/lib/constants";
 
 const LINKS = [
   { href: "/wochenplan", label: "Wochenplan" },
