@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/require-admin";
 import { db } from "@/lib/db";
 import { formatCurrency, formatDateTime } from "@/lib/utils";
 import { ORDER_STATUS, ORDER_STATUS_COLORS } from "@/lib/constants";
@@ -32,6 +33,7 @@ async function getStats() {
 }
 
 export default async function AdminDashboardPage() {
+  await requireAdmin("/admin");
   const stats = await getStats();
 
   const statCards = [

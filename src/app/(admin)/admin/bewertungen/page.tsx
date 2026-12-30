@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/require-admin";
 import { db } from "@/lib/db";
 import { formatDateTime } from "@/lib/utils";
 import { Star, MessageSquare, Printer } from "lucide-react";
@@ -17,6 +18,7 @@ async function getReviews() {
 }
 
 export default async function AdminBewertungenPage() {
+  await requireAdmin("/admin/bewertungen");
   const reviews = await getReviews();
   const wartend = reviews.filter((r) => !r.isVisible).length;
 

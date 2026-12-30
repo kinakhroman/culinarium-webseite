@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/require-admin";
 import { db } from "@/lib/db";
 import { formatDateTime } from "@/lib/utils";
 import { Mail, Phone, Building2, MapPin, Users, Inbox } from "lucide-react";
@@ -14,6 +15,7 @@ async function getInquiries() {
 }
 
 export default async function AdminAnfragenPage() {
+  await requireAdmin("/admin/anfragen");
   const inquiries = await getInquiries();
   const offen = inquiries.filter((i) => i.status !== "DONE").length;
 

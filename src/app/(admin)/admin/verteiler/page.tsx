@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/require-admin";
 import { db } from "@/lib/db";
 import RecipientManager from "@/components/admin/recipient-manager";
 
@@ -20,6 +21,7 @@ async function getRecipients() {
 }
 
 export default async function AdminVerteilerPage() {
+  await requireAdmin("/admin/verteiler");
   const recipients = await getRecipients();
 
   return (
