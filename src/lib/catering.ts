@@ -31,6 +31,16 @@ export const CATERING_NAV = [
 /** Richtpreis für ein warmes Mittagessen am Wagen, inkl. MwSt. */
 export const WARM_MEAL_PRICE = 6;
 
+/**
+ * Buffet für Firmen, alle Beträge netto: Grundpreis je Auftrag plus Preis je Person.
+ * Dieselben Preise stehen auf dem Handzettel (druck/firmen-catering/erstellen.cjs).
+ */
+export const BUFFET = { minPeople: 15, basePrice: 170, perPerson: 10 } as const;
+
+export function buffetPrice(people: number): number {
+  return BUFFET.basePrice + BUFFET.perPerson * people;
+}
+
 export type CateringItem = { name: string; price: number; img: string; tag?: string };
 export type CateringSet = { name: string; items: string; price: number; old: number; img: string };
 

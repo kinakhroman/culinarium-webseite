@@ -9,6 +9,7 @@ type FormState = "idle" | "sending" | "sent" | "error";
 const KINDS = {
   wagen: "Imbisswagen auf der Baustelle",
   buero: "Mittagessen für Büro oder Firma",
+  buffet: "Buffet für Besprechung oder Feier",
   offen: "Weiß ich noch nicht",
 } as const;
 
