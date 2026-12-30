@@ -18,8 +18,10 @@ const NOTIFY_EMAIL = "info@culinarium-berlin.de";
 const DAY_MS = 86_400_000;
 /** Pro Lauf höchstens so viele Tage laden (je Tag rund 5 MB). */
 export const MAX_DAYS = 10;
-/** Danach kein weiteres Lesen beginnen: Der Aufruf bricht nach 240 s ab, eine Ausschreibung kann über 2 Minuten dauern. */
-const DOCS_START_LIMIT_MS = 75_000;
+/** Danach beginnt kein weiteres Lesen, den Rest übernimmt der nächste Lauf. */
+const DOCS_START_LIMIT_MS = 300_000;
+/** Nacharbeiten laufen nacheinander, damit zwei Läufe nichts doppelt lesen oder melden. */
+let background: Promise<void> = Promise.resolve();
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 const titleKey = (s: string) => s.toLowerCase().replace(/\([^)]*\)\s*$/, "").replace(/[^a-z0-9äöüß]/g, "");
@@ -73,19 +75,22 @@ function escapeHtml(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
+const unreadDocs = () => ({
+  docsCheckedAt: null,
+  kind: "OPEN",
+  status: { in: ["NEW", "REVIEW"] },
+  rating: { in: ["GOOD", "CHECK", "NOREF"] },
+  OR: [{ deadline: null }, { deadline: { gt: new Date() } }],
+});
+
 /**
  * Liest die Unterlagen offener Ausschreibungen, die nach Titel und Größe passen könnten.
  * Was in diesem Lauf nicht mehr dran ist, liest der nächste.
  */
-async function readDocs(startedAt: number): Promise<number> {
+async function readDocs(): Promise<number> {
+  const startedAt = Date.now();
   const rows = await db.kitchenTender.findMany({
-    where: {
-      docsCheckedAt: null,
-      kind: "OPEN",
-      status: { in: ["NEW", "REVIEW"] },
-      rating: { in: ["GOOD", "CHECK", "NOREF"] },
-      OR: [{ deadline: null }, { deadline: { gt: new Date() } }],
-    },
+    where: unreadDocs(),
     orderBy: [{ deadline: "asc" }],
     take: 10,
   });
@@ -168,9 +173,8 @@ export type KitchenRun = {
   days: string[];
   found: number;
   created: number;
-  notified: number;
-  /** Ausschreibungen, deren Unterlagen in diesem Lauf gelesen wurden */
-  docsRead: number;
+  /** Ausschreibungen, deren Unterlagen noch gelesen werden */
+  docsPending: number;
   errors: string[];
 };
 
@@ -186,9 +190,10 @@ async function lastCompleteDay(): Promise<string | null> {
 /**
  * Ohne Angaben: ab dem letzten vollständig gelesenen Tag bis gestern.
  * end/days: gezielt nachholen (ändert den gemerkten Stand nicht).
+ * finish liest die Unterlagen und verschickt die Meldung. Das dauert Minuten und gehört
+ * hinter die Antwort: Der Hostinger-Vorserver bricht Aufrufe nach 60 Sekunden ab.
  */
-export async function runKitchenAgent(opts: { end?: string; days?: number; quiet?: boolean } = {}): Promise<KitchenRun> {
-  const startedAt = Date.now();
+export async function runKitchenAgent(opts: { end?: string; days?: number; quiet?: boolean } = {}): Promise<{ result: KitchenRun; finish: () => Promise<void> }> {
   // Der laufende Tag wird erst am Folgetag bereitgestellt.
   const yesterday = iso(new Date(Date.now() - DAY_MS));
   const manual = !!opts.end || !!opts.days;
@@ -223,31 +228,38 @@ export async function runKitchenAgent(opts: { end?: string; days?: number; quiet
   await collect(fetchBerlin);
   await collect(fetchKoop);
 
-  const docsRead = await readDocs(startedAt).catch((e) => {
-    errors.push(`Unterlagen: ${e instanceof Error ? e.message : "Fehler"}`);
-    return 0;
-  });
-
-  let notified = 0;
   if (opts.quiet) {
     await db.kitchenTender.updateMany({ where: { notifiedAt: null }, data: { notifiedAt: new Date() } });
-  } else {
-    notified = await notify().catch((e) => {
-      errors.push(`Benachrichtigung: ${e instanceof Error ? e.message : "Fehler"}`);
-      return 0;
-    });
   }
-
   const ok = errors.length === 0;
-  await db.agentLog.create({
+  const message = ok ? `${days.length} Tage durchsucht, ${found} Treffer, ${created} neu` : errors.join("\n").slice(0, 2000);
+  const log = await db.agentLog.create({
     data: {
       taskName: KITCHEN_TASK,
       status: ok ? "SUCCESS" : "ERROR",
-      message: ok
-        ? `${days.length} Tage durchsucht, ${found} Treffer, ${created} neu, ${docsRead} Unterlagen gelesen`
-        : errors.join("\n").slice(0, 2000),
+      message,
       details: complete && !manual ? end : null,
     },
   });
-  return { ok, days, found, created, notified, docsRead, errors };
+  const docsPending = await db.kitchenTender.count({ where: unreadDocs() });
+
+  const finish = async () => {
+    const failed: string[] = [];
+    const attempt = (what: string, work: () => Promise<number>) =>
+      work().catch((e) => {
+        failed.push(`${what}: ${e instanceof Error ? e.message : "Fehler"}`);
+        return 0;
+      });
+    const read = await attempt("Unterlagen", readDocs);
+    if (!opts.quiet) await attempt("Benachrichtigung", notify);
+    if (!read && !failed.length) return;
+    await db.agentLog.update({
+      where: { id: log.id },
+      data: {
+        ...(failed.length ? { status: "ERROR" } : {}),
+        message: [message, ...(read ? [`${read} Unterlagen gelesen`] : []), ...failed].join("\n").slice(0, 2000),
+      },
+    });
+  };
+  return { result: { ok, days, found, created, docsPending, errors }, finish: () => (background = background.then(finish, finish)) };
 }

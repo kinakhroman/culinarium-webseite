@@ -79,7 +79,8 @@ export default function TenderList({
       const res = await fetch("/api/cron/kitchen-tenders", { method: "POST" });
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
-        setMessage(data.created ? `${data.created} neue gefunden.` : "Nichts Neues gefunden.");
+        const reading = data.docsPending ? " Die Unterlagen werden noch gelesen, bitte in ein paar Minuten neu laden." : "";
+        setMessage((data.created ? `${data.created} neue gefunden.` : "Nichts Neues gefunden.") + reading);
       } else {
         setMessage(
           data.errors ? "Nicht alle Quellen haben geantwortet. Bitte später noch einmal suchen." : "Suche fehlgeschlagen."
@@ -126,7 +127,7 @@ export default function TenderList({
           className="inline-flex items-center justify-center gap-2 bg-primary text-white font-semibold text-sm px-5 py-2 rounded-lg hover:bg-primary-dark disabled:opacity-50 whitespace-nowrap"
         >
           {searching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
-          {searching ? "Sucht und liest …" : "Jetzt suchen"}
+          {searching ? "Sucht …" : "Jetzt suchen"}
         </button>
       </div>
 

@@ -1,9 +1,9 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { auth } from "../../../../../auth";
 import { MAX_DAYS, runKitchenAgent } from "@/lib/kitchen-agent/run";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 120;
+export const maxDuration = 600;
 
 async function authorized(req: Request): Promise<boolean> {
   const token =
@@ -20,6 +20,7 @@ async function authorized(req: Request): Promise<boolean> {
  * oder im Admin über „Jetzt suchen").
  *   ?end=YYYY-MM-DD&days=10  ältere Tage gezielt nachholen
  *   ?quiet=1                 ohne Benachrichtigung (Erstbefüllung)
+ * Antwortet nach der Suche. Unterlagen lesen und Mail folgen danach im Hintergrund.
  */
 export async function POST(req: Request) {
   if (!(await authorized(req))) {
@@ -35,7 +36,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: `days muss zwischen 1 und ${MAX_DAYS} liegen` }, { status: 400 });
   }
   try {
-    const result = await runKitchenAgent({ end, days, quiet: q.get("quiet") === "1" });
+    const { result, finish } = await runKitchenAgent({ end, days, quiet: q.get("quiet") === "1" });
+    after(() => finish().catch((e) => console.error("[kuechen-agent]", e)));
     // Fehler sichtbar machen: Bei 502 versucht es der Zeitplan erneut und meldet sonst rot.
     return NextResponse.json(result, { status: result.ok ? 200 : 502 });
   } catch (e) {
