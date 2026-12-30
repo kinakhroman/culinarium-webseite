@@ -77,6 +77,28 @@ export default function DatenschutzPage() {
             Passwort-Zurücksetzen) verarbeiten wir Ihre E-Mail-Adresse über den E-Mail-Server unseres
             Hosting-Anbieters. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b und lit. f DSGVO.
           </p>
+          <p id="newsletter" className="text-neutral-600 scroll-mt-28">
+            <strong>Newsletter (Wochenmenü per E-Mail):</strong> Wenn Sie sich für unseren Newsletter
+            anmelden, senden wir Ihnen in der Regel einmal pro Woche unser Wochenmenü per E-Mail. Nach
+            der Anmeldung erhalten Sie zuerst eine E-Mail mit einem Bestätigungslink. Erst wenn Sie die
+            Anmeldung dort bestätigen, nehmen wir Ihre Adresse in den Verteiler auf. Wir speichern Ihre
+            E-Mail-Adresse, den Einwilligungstext sowie den Zeitpunkt der Anmeldung und der Bestätigung,
+            damit wir Ihre Einwilligung nachweisen können. Rechtsgrundlage für den Versand ist Ihre
+            Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 7 Abs. 2 UWG), für den Nachweis Art. 6 Abs. 1
+            lit. c und lit. f DSGVO. Anmeldungen ohne Bestätigung löschen wir in der Regel innerhalb von
+            zwei Wochen. Zum Schutz vor Missbrauch wird Ihre IP-Adresse bei der Anmeldung kurzzeitig im
+            Arbeitsspeicher des Servers gehalten und nicht zusammen mit der Anmeldung gespeichert (Art. 6
+            Abs. 1 lit. f DSGVO).
+          </p>
+          <p className="text-neutral-600">
+            Sie können die Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen. Klicken Sie dazu
+            in einer unserer E-Mails auf „Newsletter abbestellen“ oder schreiben Sie an
+            info@culinarium-berlin.de. Danach erhalten Sie keinen Newsletter mehr. Ihre E-Mail-Adresse
+            bewahren wir dann nur noch als Sperrvermerk und zum Nachweis der früheren Einwilligung auf,
+            damit wir Sie nicht versehentlich erneut anschreiben (Art. 6 Abs. 1 lit. f DSGVO). Der Versand
+            läuft über den E-Mail-Server unseres Hosting-Anbieters. Ob Sie die E-Mail öffnen oder Links
+            anklicken, werten wir nicht aus.
+          </p>
           <p className="text-neutral-600">
             <strong>Bewertungen:</strong> Über das Formular unter „Bewertung schreiben“ können Sie
             uns freiwillig eine Bewertung senden. Wir speichern dabei den von Ihnen angegebenen Namen,

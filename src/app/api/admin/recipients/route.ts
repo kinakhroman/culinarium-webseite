@@ -47,8 +47,9 @@ export async function GET(req: Request) {
 }
 
 /**
- * Empfänger anlegen/reaktivieren. Zwei Modi:
+ * Empfänger anlegen. Drei Modi:
  *   { email, name }     – einzeln
+ *   { email, blocked: true } – Adresse sperren, auch wenn sie noch nicht im Verteiler steht
  *   { emails: "..."|[] } – Sammel-Import (Komma/Semikolon/Zeilen getrennt)
  */
 export async function POST(req: Request) {
@@ -92,6 +93,14 @@ export async function POST(req: Request) {
   if (!EMAIL_RE.test(email)) {
     return NextResponse.json({ error: "Ungültige E-Mail-Adresse" }, { status: 400 });
   }
+  if (body.blocked === true) {
+    const recipient = await db.mailingRecipient.upsert({
+      where: { email },
+      update: { isActive: false },
+      create: { email, name, isActive: false },
+    });
+    return NextResponse.json({ recipient });
+  }
   // Auch einzeln gilt der Sperrvermerk: eine abgemeldete Adresse wird nicht
   // durch erneutes Eintragen reaktiviert.
   const existing = await db.mailingRecipient.findUnique({ where: { email } });
@@ -124,13 +133,24 @@ export async function PATCH(req: Request) {
   return NextResponse.json({ recipient });
 }
 
-/** Empfänger löschen: DELETE ?id=... */
+/**
+ * Empfänger löschen: DELETE ?id=...
+ * Gesperrte Adressen bleiben stehen: Mit dem Eintrag ginge auch die Sperre verloren,
+ * und der nächste Import würde die Person wieder anschreiben.
+ */
 export async function DELETE(req: Request) {
   if (!(await authorized(req))) {
     return NextResponse.json({ error: "Nicht autorisiert" }, { status: 401 });
   }
   const id = new URL(req.url).searchParams.get("id") || "";
   if (!id) return NextResponse.json({ error: "id fehlt" }, { status: 400 });
-  await db.mailingRecipient.delete({ where: { id } });
+  // Bedingung im Löschbefehl selbst, damit eine gleichzeitige Abmeldung nicht verloren geht.
+  const { count } = await db.mailingRecipient.deleteMany({ where: { id, isActive: true } });
+  if (count === 0) {
+    return NextResponse.json(
+      { error: "Gesperrte Adressen können nicht gelöscht werden, sonst geht die Sperre verloren." },
+      { status: 409 }
+    );
+  }
   return NextResponse.json({ ok: true });
 }

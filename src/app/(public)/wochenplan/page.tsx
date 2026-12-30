@@ -4,6 +4,7 @@ import { getWeekPlanRows, listSavedWeeks } from "@/lib/menu-db";
 import { formatCurrency, formatWeekRange, DAYS_DE } from "@/lib/utils";
 import { UtensilsCrossed, ChevronLeft, ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
+import { NewsletterForm } from "@/components/features/newsletter-form";
 
 export const dynamic = "force-dynamic";
 
@@ -210,6 +211,20 @@ export default async function WochenplanPage({
           <p className="text-base text-neutral-600">Für diese Woche wurde noch kein Menü veröffentlicht.</p>
         </div>
       )}
+
+      <section className="mt-16 md:mt-20 border-t border-neutral-300 pt-10 grid grid-cols-1 md:grid-cols-12 gap-x-6 gap-y-6">
+        <div className="md:col-span-5">
+          <h2 className="font-heading text-2xl md:text-[28px] leading-tight text-neutral-900">
+            Das Wochenmenü per E-Mail
+          </h2>
+          <p className="mt-3 text-base leading-relaxed text-neutral-700">
+            In der Regel am Freitag schicken wir Ihnen, was wir in der nächsten Woche kochen.
+          </p>
+        </div>
+        <div className="md:col-span-7">
+          <NewsletterForm />
+        </div>
+      </section>
     </div>
   );
 }

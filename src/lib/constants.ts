@@ -9,6 +9,13 @@ export const APP_DESCRIPTION = "Frisch, regional und mit Liebe zubereitet. Beste
  */
 export const CUSTOMER_LOGIN_ENABLED = false;
 
+/**
+ * Einwilligungstext am Newsletter-Formular. Wird bei jeder Anmeldung als Nachweis
+ * mitgespeichert, deshalb nur hier ändern.
+ */
+export const NEWSLETTER_CONSENT_TEXT =
+  "Mit „Anmelden“ willigen Sie ein, dass wir Ihnen einmal pro Woche unser Wochenmenü per E-Mail schicken. Sie können die Einwilligung jederzeit widerrufen, zum Beispiel über „Newsletter abbestellen“ in jeder E-Mail.";
+
 export const ORDER_STATUS = {
   PENDING: "Ausstehend",
   CONFIRMED: "Bestätigt",

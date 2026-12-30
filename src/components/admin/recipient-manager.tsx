@@ -10,6 +10,8 @@ type Recipient = {
   name: string | null;
   isActive: boolean;
   createdAt: string;
+  /** Zeitpunkt der bestätigten Anmeldung über die Webseite, sonst null. */
+  consentAt: string | null;
 };
 
 export default function RecipientManager({ initial }: { initial: Recipient[] }) {
@@ -63,6 +65,13 @@ export default function RecipientManager({ initial }: { initial: Recipient[] }) 
   }
 
   async function toggle(r: Recipient) {
+    if (
+      !r.isActive &&
+      !confirm(
+        `${r.email} ist gesperrt und möchte keine Mails.\n\nNur wieder aktivieren, wenn die Person ausdrücklich darum gebeten hat. Wirklich aktivieren?`
+      )
+    )
+      return;
     setBusy(true);
     await fetch("/api/admin/recipients", {
       method: "PATCH",
@@ -74,7 +83,7 @@ export default function RecipientManager({ initial }: { initial: Recipient[] }) 
   }
 
   async function remove(r: Recipient) {
-    if (!confirm(`${r.email} wirklich aus dem Verteiler entfernen?`)) return;
+    if (!confirm(`${r.email} wirklich löschen?\n\nHat sich die Person abgemeldet? Dann bitte abbrechen und auf „Aktiv“ klicken: So bleibt die Adresse gesperrt und wird nie wieder angeschrieben.`)) return;
     setBusy(true);
     await fetch(`/api/admin/recipients?id=${encodeURIComponent(r.id)}`, { method: "DELETE" });
     setBusy(false);
@@ -210,6 +219,11 @@ export default function RecipientManager({ initial }: { initial: Recipient[] }) 
                     {r.name || r.email}
                   </p>
                   {r.name && <p className="text-sm text-neutral-500 truncate">{r.email}</p>}
+                  <p className="text-xs text-neutral-500">
+                    {r.consentAt
+                      ? `Anmeldung bestätigt am ${new Date(r.consentAt).toLocaleDateString("de-DE", { timeZone: "Europe/Berlin" })}`
+                      : "Keine Einwilligung gespeichert"}
+                  </p>
                 </div>
                 <div className="flex items-center gap-3 shrink-0">
                   <button
@@ -222,13 +236,14 @@ export default function RecipientManager({ initial }: { initial: Recipient[] }) 
                         : "bg-neutral-100 text-neutral-500 hover:bg-neutral-200"
                     }`}
                   >
-                    {r.isActive ? "Aktiv" : "Pausiert"}
+                    {r.isActive ? "Aktiv" : "Gesperrt"}
                   </button>
                   <button
                     type="button"
                     onClick={() => remove(r)}
-                    disabled={busy}
-                    className="text-neutral-400 hover:text-red-600 disabled:opacity-50"
+                    disabled={busy || !r.isActive}
+                    title={r.isActive ? undefined : "Gesperrte Adressen bleiben gespeichert, damit die Sperre erhalten bleibt."}
+                    className="text-neutral-400 hover:text-red-600 disabled:opacity-30 disabled:hover:text-neutral-400"
                     aria-label="Empfänger entfernen"
                   >
                     <Trash2 className="h-4 w-4" />

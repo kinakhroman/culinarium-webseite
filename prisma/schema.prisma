@@ -267,6 +267,19 @@ model MailingRecipient {
   createdAt DateTime @default(now())
 }
 
+// Newsletter-Anmeldungen über die Webseite (Double-Opt-in). Bestätigte Einträge
+// bleiben als Nachweis der Einwilligung stehen, unbestätigte werden gelöscht.
+model NewsletterSignup {
+  id          String    @id @default(cuid())
+  email       String
+  tokenHash   String    @unique
+  consentText String    @db.Text
+  requestedAt DateTime  @default(now())
+  confirmedAt DateTime?
+
+  @@index([email])
+}
+
 // Kontakt- und Catering-Anfragen werden in der DB gespeichert (Telegram optional)
 model Inquiry {
   id        String   @id @default(cuid())

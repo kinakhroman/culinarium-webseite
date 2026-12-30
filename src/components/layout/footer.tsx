@@ -3,6 +3,7 @@ import { MAPS_URL, SOCIAL_LINKS } from "@/lib/constants";
 
 const LINKS = [
   { href: "/wochenplan", label: "Wochenplan" },
+  { href: "/newsletter", label: "Wochenmenü per E-Mail" },
   { href: "/tagesangebot", label: "Tagesangebot" },
   { href: "/speisekarte", label: "Speisekarte" },
   { href: "/bestellen", label: "Online bestellen" },

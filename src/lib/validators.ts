@@ -96,6 +96,11 @@ export const guestReviewSchema = z.object({
   website: z.string().optional(),
 });
 
+export const newsletterSignupSchema = z.object({
+  email: z.string().trim().max(190).email(),
+  website: z.string().nullish(),
+});
+
 export const contactSchema = z.object({
   name: z.string().min(2, "Name ist erforderlich"),
   email: z.string().email("Ungültige E-Mail-Adresse"),

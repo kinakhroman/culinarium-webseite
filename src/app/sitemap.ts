@@ -19,6 +19,7 @@ const PAGES: { path: string; changeFrequency: "daily" | "weekly" | "monthly" | "
   { path: "/ueber-uns", changeFrequency: "monthly", priority: 0.5 },
   { path: "/bewertungen", changeFrequency: "weekly", priority: 0.5 },
   { path: "/kontakt", changeFrequency: "yearly", priority: 0.5 },
+  { path: "/newsletter", changeFrequency: "yearly", priority: 0.4 },
   { path: "/impressum", changeFrequency: "yearly", priority: 0.1 },
   { path: "/datenschutz", changeFrequency: "yearly", priority: 0.1 },
 ];

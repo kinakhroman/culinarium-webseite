@@ -1,18 +1,23 @@
 import { requireAdmin } from "@/lib/require-admin";
 import { db } from "@/lib/db";
+import { getConsentDates } from "@/lib/newsletter";
 import RecipientManager from "@/components/admin/recipient-manager";
 
 export const dynamic = "force-dynamic";
 
 async function getRecipients() {
   try {
-    const list = await db.mailingRecipient.findMany({ orderBy: { createdAt: "desc" } });
+    const [list, consent] = await Promise.all([
+      db.mailingRecipient.findMany({ orderBy: { createdAt: "desc" } }),
+      getConsentDates(),
+    ]);
     return list.map((r) => ({
       id: r.id,
       email: r.email,
       name: r.name,
       isActive: r.isActive,
       createdAt: r.createdAt.toISOString(),
+      consentAt: consent.get(r.email) ?? null,
     }));
   } catch {
     // Tabelle evtl. noch nicht migriert

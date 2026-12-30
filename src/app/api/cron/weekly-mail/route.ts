@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { auth } from "../../../../../auth";
 import { getWeekStart, toISODateLocal } from "@/lib/utils";
 import { sendWeeklyMenuMail } from "@/lib/weekly-mail";
+import { deleteExpiredSignups } from "@/lib/newsletter";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
@@ -49,6 +50,9 @@ async function run(req: Request) {
   const weekStart = resolveWeekStart(req);
   // Test-Versand an genau eine Adresse: ?to=mail@example.de (Verteiler bleibt unberührt)
   const to = new URL(req.url).searchParams.get("to") || undefined;
+
+  // Nie bestätigte Newsletter-Anmeldungen aufräumen. Darf den Versand nicht aufhalten.
+  await deleteExpiredSignups().catch((e) => console.error("[newsletter] Aufräumen fehlgeschlagen:", e));
 
   // Doppelversand-Schutz (nur echter Verteiler-Versand): Der Cron darf mehrfach
   // anlaufen (zweiter Versuch, falls der Server beim ersten nicht antwortet),
