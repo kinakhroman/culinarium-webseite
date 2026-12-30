@@ -94,6 +94,25 @@ async function migrateTenders(): Promise<string> {
   }
 }
 
+/** Tageszahlen für Anruf, WhatsApp und Formular (Seite „Werbung“). Mehrfach ausführbar. */
+async function migrateContacts(): Promise<string> {
+  try {
+    await db.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS \`ContactCount\` (
+        \`day\` VARCHAR(10) NOT NULL,
+        \`kind\` VARCHAR(20) NOT NULL,
+        \`source\` VARCHAR(20) NOT NULL,
+        \`page\` VARCHAR(100) NOT NULL,
+        \`count\` INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY (\`day\`, \`kind\`, \`source\`, \`page\`)
+      ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
+    `);
+    return "ok";
+  } catch (e) {
+    return `Fehler: ${e instanceof Error ? e.message : "unbekannt"}`;
+  }
+}
+
 /**
  * POST /api/admin/migrate – legt fehlende Tabellen idempotent an.
  * Nötig, weil der Hostinger-Build-Container die DB nicht erreicht
@@ -114,18 +133,20 @@ export async function POST(req: Request) {
 
   const results: Record<string, string> = {};
 
-  // ?only=review|newsletter|tenders: nur diese Tabelle anpassen, Speisekarte und Rest unberührt lassen.
+  // ?only=review|newsletter|tenders|contacts: nur diese Tabelle anpassen, Speisekarte und Rest unberührt lassen.
   const only = new URL(req.url).searchParams.get("only");
   if (only !== null) {
     if (only === "review") results.Review = await migrateReview();
     else if (only === "newsletter") results.NewsletterSignup = await migrateNewsletter();
     else if (only === "tenders") results.KitchenTender = await migrateTenders();
+    else if (only === "contacts") results.ContactCount = await migrateContacts();
     else return NextResponse.json({ error: "Unbekannter Wert für only" }, { status: 400 });
     return NextResponse.json({ success: true, tables: results });
   }
   results.Review = await migrateReview();
   results.NewsletterSignup = await migrateNewsletter();
   results.KitchenTender = await migrateTenders();
+  results.ContactCount = await migrateContacts();
 
   try {
     await db.$executeRawUnsafe(`

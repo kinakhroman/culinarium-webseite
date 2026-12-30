@@ -327,3 +327,15 @@ model KitchenTender {
   @@index([status])
   @@index([deadline])
 }
+
+// Tageszahlen der Kontaktaufnahmen über die Webseite (Anruf, WhatsApp, Formular).
+// Nur Summen, keine einzelnen Besucher. Siehe src/lib/contact-count.ts.
+model ContactCount {
+  day    String @db.VarChar(10) // JJJJ-MM-TT, Berliner Zeit
+  kind   String @db.VarChar(20) // PHONE | WHATSAPP | FORM
+  source String @db.VarChar(20) // ADS | OTHER
+  page   String @db.VarChar(100)
+  count  Int    @default(0)
+
+  @@id([day, kind, source, page])
+}

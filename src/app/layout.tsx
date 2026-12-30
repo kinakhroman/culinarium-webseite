@@ -3,6 +3,7 @@ import { inter, playfair } from "@/styles/fonts";
 import { AuthProvider } from "@/providers/session-provider";
 import { CartProvider } from "@/components/features/cart/cart-provider";
 import CookieConsent from "@/components/cookie-consent";
+import { ContactCounter } from "@/components/contact-counter";
 import { APP_NAME } from "@/lib/constants";
 import { SITE_URL, SITE_TITLE, SITE_DESCRIPTION, RESTAURANT_JSON_LD, jsonLdString } from "@/lib/seo";
 import "./globals.css";
@@ -52,6 +53,7 @@ export default function RootLayout({
           <CartProvider>{children}</CartProvider>
         </AuthProvider>
         <CookieConsent />
+        <ContactCounter />
       </body>
     </html>
   );

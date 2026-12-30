@@ -15,6 +15,7 @@ import {
   Send,
   Star,
   FileSearch,
+  Megaphone,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -23,6 +24,7 @@ const sidebarItems = [
   { label: "Bestellungen", href: "/admin/bestellungen", icon: ShoppingBag },
   { label: "Anfragen", href: "/admin/anfragen", icon: Mail },
   { label: "Ausschreibungen", href: "/admin/ausschreibungen", icon: FileSearch },
+  { label: "Werbung", href: "/admin/werbung", icon: Megaphone },
   { label: "Bewertungen", href: "/admin/bewertungen", icon: Star },
   { label: "Speisekarte", href: "/admin/speisekarte", icon: UtensilsCrossed },
   { label: "Wochenplan", href: "/admin/wochenplan", icon: Calendar },

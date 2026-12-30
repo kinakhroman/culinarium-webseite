@@ -116,6 +116,17 @@ export default function DatenschutzPage() {
             Hosting-Anbieters.
           </p>
           <p className="text-neutral-600">
+            <strong>Zählung der Kontaktaufnahmen:</strong> Wir zählen, wie oft auf dieser Website eine
+            Telefonnummer oder der WhatsApp-Link angeklickt und das Catering-Formular abgeschickt wird.
+            Gespeichert werden nur Tagessummen: Datum, Art des Kontakts, die Seite und ob der Besuch über
+            eine unserer Google-Anzeigen kam. Letzteres erkennen wir an einem Zusatz in der aufgerufenen
+            Adresse. Wir setzen dafür keine Cookies, speichern nichts auf Ihrem Gerät und geben die
+            Zahlen nicht an Google weiter. Zum Schutz vor Missbrauch wird Ihre IP-Adresse beim Klick
+            kurzzeitig im Arbeitsspeicher des Servers gehalten und nicht zusammen mit den Zahlen
+            gespeichert. Rechtsgrundlage ist unser berechtigtes Interesse, den Nutzen unserer Werbung zu
+            prüfen (Art. 6 Abs. 1 lit. f DSGVO).
+          </p>
+          <p className="text-neutral-600">
             <strong>Instagram-Inhalte:</strong> Auf unserer Startseite zeigen wir öffentliche Beiträge
             unseres Instagram-Profils an. Dabei können Inhalte von den Servern der Meta Platforms Ireland
             Ltd. (4 Grand Canal Square, Dublin, Irland) geladen und hierbei Daten wie Ihre IP-Adresse an

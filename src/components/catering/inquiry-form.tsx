@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { countContact } from "@/components/contact-counter";
 import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/catering";
 
 type FormState = "idle" | "sending" | "sent" | "error";
@@ -45,6 +46,7 @@ export function CateringInquiryForm({ defaultKind = "wagen" }: { defaultKind?: k
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
+      if (res.ok) countContact("FORM");
       setState(res.ok ? "sent" : "error");
     } catch {
       setState("error");
