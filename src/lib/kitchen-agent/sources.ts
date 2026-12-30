@@ -1,4 +1,4 @@
-import { inflateRawSync } from "zlib";
+import { zipEntries } from "./zip";
 
 /**
  * Quellen des Küchen-Agenten. Nur Verpflegung und Catering in Berlin und Brandenburg.
@@ -33,33 +33,6 @@ const HEADERS = { "User-Agent": "Mozilla/5.0 (compatible; Culinarium-Kueche/1.0)
 const FOOD_CPV = /listName="cpv"[^>]*>(?:553\d{5}|555\d{5}|15894\d{3})/;
 const FOOD_WORDS =
   /cater|verpfleg|kantin|mensa\b|mittagess|mittagstisch|speise(?!raum)|essens?(?:versorg|liefer|ausgabe)|bewirtung|gastronom|imbiss|b[uü]ffet|cafeteria|fingerfood/i;
-
-/* ---------- Zip lesen (ohne Zusatzpaket) ---------- */
-
-function* zipEntries(zip: Buffer): Generator<{ name: string; read: () => string }> {
-  const eocd = zip.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
-  if (eocd < 0) throw new Error("Antwort ist kein Zip");
-  const count = zip.readUInt16LE(eocd + 10);
-  let pos = zip.readUInt32LE(eocd + 16);
-  for (let i = 0; i < count; i++) {
-    if (zip.readUInt32LE(pos) !== 0x02014b50) throw new Error("Zip-Verzeichnis beschädigt");
-    const method = zip.readUInt16LE(pos + 10);
-    const size = zip.readUInt32LE(pos + 20);
-    const nameLen = zip.readUInt16LE(pos + 28);
-    const next = pos + 46 + nameLen + zip.readUInt16LE(pos + 30) + zip.readUInt16LE(pos + 32);
-    const local = zip.readUInt32LE(pos + 42);
-    const name = zip.toString("utf8", pos + 46, pos + 46 + nameLen);
-    yield {
-      name,
-      read: () => {
-        const start = local + 30 + zip.readUInt16LE(local + 26) + zip.readUInt16LE(local + 28);
-        const raw = zip.subarray(start, start + size);
-        return (method === 0 ? raw : inflateRawSync(raw, { maxOutputLength: 50_000_000 })).toString("utf8");
-      },
-    };
-    pos = next;
-  }
-}
 
 /* ---------- eForms-XML auswerten ---------- */
 
@@ -183,7 +156,7 @@ export async function fetchBundDay(day: string): Promise<FoundTender[]> {
     if (!entry.name.endsWith(".xml")) continue;
     // Der Server soll zwischendurch andere Anfragen beantworten können.
     if (++n % 100 === 0) await new Promise((r) => setImmediate(r));
-    const t = parseNotice(entry.read(), entry.name, day);
+    const t = parseNotice(entry.read().toString("utf8"), entry.name, day);
     if (t) found.set(t.externalKey, t);
   }
   return [...found.values()];

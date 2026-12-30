@@ -1,6 +1,7 @@
 import { requireAdmin } from "@/lib/require-admin";
 import { db } from "@/lib/db";
 import { KITCHEN_TASK } from "@/lib/kitchen-agent/run";
+import { parseDocs } from "@/lib/kitchen-agent/docs-result";
 import TenderList from "@/components/admin/tender-list";
 
 export const dynamic = "force-dynamic";
@@ -63,6 +64,7 @@ export default async function AdminAusschreibungenPage() {
           value: t.value,
           rating: t.rating,
           reasons: t.reasons.split("\n"),
+          docs: parseDocs(t.docsResult),
           status: t.status,
           note: t.note ?? "",
           published: t.publishedAt.toLocaleDateString("de-DE", { timeZone: "Europe/Berlin" }),

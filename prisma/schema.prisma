@@ -314,11 +314,13 @@ model KitchenTender {
   value       Float?
   deadline    DateTime?
   publishedAt DateTime
-  rating      String    // GOOD | CHECK | HARD
+  rating      String    // GOOD | CHECK | HARD | NOREF
   reasons     String    @db.Text
   status      String    @default("NEW")
   note        String?   @db.Text
   notifiedAt  DateTime?
+  docsCheckedAt DateTime? // Unterlagen fertig bearbeitet (gelesen oder nicht lesbar)
+  docsResult  String?   @db.Text // JSON, siehe lib/kitchen-agent/docs-result.ts
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @default(now()) @updatedAt
 

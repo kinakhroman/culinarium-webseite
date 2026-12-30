@@ -85,6 +85,9 @@ async function migrateTenders(): Promise<string> {
         INDEX \`KitchenTender_deadline_idx\`(\`deadline\`)
       ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
     `);
+    // Seit 30.12.2026: Ergebnis aus den Vergabeunterlagen
+    await db.$executeRawUnsafe("ALTER TABLE `KitchenTender` ADD COLUMN IF NOT EXISTS `docsCheckedAt` DATETIME(3) NULL");
+    await db.$executeRawUnsafe("ALTER TABLE `KitchenTender` ADD COLUMN IF NOT EXISTS `docsResult` TEXT NULL");
     return "ok";
   } catch (e) {
     return `Fehler: ${e instanceof Error ? e.message : "unbekannt"}`;

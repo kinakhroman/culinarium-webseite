@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Building2, CalendarClock, ExternalLink, Euro, Loader2, MapPin, Search } from "lucide-react";
 import { cn, formatCurrency } from "@/lib/utils";
 import { TENDER_RATINGS, type TenderRating } from "@/lib/kitchen-agent/assess";
+import { docsLines, type DocsResult } from "@/lib/kitchen-agent/docs-result";
 import { TENDER_STATUS, type TenderStatus } from "@/lib/kitchen-agent/status";
 
 type Tender = {
@@ -19,6 +20,7 @@ type Tender = {
   value: number | null;
   rating: string;
   reasons: string[];
+  docs: DocsResult | null;
   status: string;
   note: string;
   published: string;
@@ -32,8 +34,9 @@ const RATING_STYLE: Record<string, string> = {
   GOOD: "bg-green-100 text-green-800",
   CHECK: "bg-amber-100 text-amber-800",
   HARD: "bg-neutral-100 text-neutral-600",
+  NOREF: "bg-neutral-100 text-neutral-600",
 };
-const RATING_ORDER: Record<string, number> = { GOOD: 0, CHECK: 1, HARD: 2 };
+const RATING_ORDER: Record<string, number> = { GOOD: 0, CHECK: 1, HARD: 2, NOREF: 3 };
 
 const SOURCES: Record<string, string> = {
   BUND: "Bekanntmachungsservice des Bundes",
@@ -44,6 +47,7 @@ const SOURCES: Record<string, string> = {
 const TABS = [
   { key: "open", label: "Offen" },
   { key: "work", label: "In Arbeit" },
+  { key: "out", label: "Aussortiert" },
   { key: "done", label: "Erledigt" },
 ] as const;
 type Tab = (typeof TABS)[number]["key"];
@@ -52,7 +56,8 @@ function tabOf(t: Tender): Tab {
   if (["OFFER", "SUBMITTED"].includes(t.status)) return "work";
   if (["WON", "LOST", "DISMISSED"].includes(t.status)) return "done";
   if (t.expired) return "done";
-  return t.status === "REVIEW" ? "work" : "open";
+  if (t.status === "REVIEW") return "work";
+  return t.rating === "NOREF" ? "out" : "open";
 }
 
 export default function TenderList({
@@ -100,6 +105,7 @@ export default function TenderList({
       <div className="bg-white rounded-2xl border border-neutral-100 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="text-sm text-neutral-500">
           <p className="font-semibold text-neutral-800">Der Küchen-Agent sucht werktags von selbst</p>
+          <p>Verlangen die Unterlagen Referenzen, steht der Auftrag unter „Aussortiert“.</p>
           <p>
             {lastRun ? `Letzte Suche: ${lastRun.at} Uhr` : "Noch keine Suche gelaufen"}
             {lastRun && !lastRun.ok && <span className="text-red-600"> (mit Fehlern)</span>}
@@ -120,11 +126,11 @@ export default function TenderList({
           className="inline-flex items-center justify-center gap-2 bg-primary text-white font-semibold text-sm px-5 py-2 rounded-lg hover:bg-primary-dark disabled:opacity-50 whitespace-nowrap"
         >
           {searching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
-          {searching ? "Sucht …" : "Jetzt suchen"}
+          {searching ? "Sucht und liest …" : "Jetzt suchen"}
         </button>
       </div>
 
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         {TABS.map((t) => (
           <button
             key={t.key}
@@ -148,6 +154,41 @@ export default function TenderList({
       ) : (
         shown.map((t) => <TenderCard key={t.id} tender={t} />)
       )}
+    </div>
+  );
+}
+
+function DocsBlock({ docs }: { docs: DocsResult }) {
+  if (docs.status !== "OK") return <p className="mt-3 text-sm text-neutral-500">{docs.note}</p>;
+  const { facts, files, skipped } = docs;
+  return (
+    <div className="mt-4 rounded-xl bg-neutral-50 p-4 text-sm text-neutral-700">
+      <h3 className="font-semibold text-neutral-800">Aus den Unterlagen</h3>
+      <p className="mt-1">{facts.summary}</p>
+      <ul className="mt-2 space-y-1">
+        {docsLines(docs).map((l) => (
+          <li key={l} className="break-words">{l}</li>
+        ))}
+      </ul>
+      {facts.references.quote && (
+        <p className="mt-2 break-words text-neutral-500">
+          Belegstelle: „{facts.references.quote}“ ({facts.references.source})
+        </p>
+      )}
+      {facts.demands.length > 0 && (
+        <>
+          <p className="mt-3 font-medium text-neutral-800">Weitere Anforderungen</p>
+          <ul className="mt-1 list-disc pl-5 space-y-1">
+            {facts.demands.map((d) => (
+              <li key={d}>{d}</li>
+            ))}
+          </ul>
+        </>
+      )}
+      <p className="mt-3 text-xs text-neutral-500 break-words">
+        Von einer KI aus {files.length} {files.length === 1 ? "Datei" : "Dateien"} gelesen
+        {skipped.length > 0 && `, nicht gelesen: ${skipped.join(", ")}`}. Vor einem Angebot bitte in den Unterlagen nachprüfen.
+      </p>
     </div>
   );
 }
@@ -216,6 +257,8 @@ function TenderCard({ tender: t }: { tender: Tender }) {
           <li key={r}>{r}</li>
         ))}
       </ul>
+
+      {t.docs && <DocsBlock docs={t.docs} />}
 
       {t.summary && (
         <details className="mt-3 text-sm">
