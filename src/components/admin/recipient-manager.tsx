@@ -103,6 +103,8 @@ export default function RecipientManager({ initial }: { initial: Recipient[] }) 
   }
 
   const active = initial.filter((r) => r.isActive).length;
+  // Nur bestätigte Anmeldungen bekommen Mails, siehe sendWeeklyMenuMail.
+  const receiving = initial.filter((r) => r.isActive && r.consentAt).length;
 
   return (
     <div className="space-y-6">
@@ -138,7 +140,8 @@ export default function RecipientManager({ initial }: { initial: Recipient[] }) 
         </div>
         {error && <p className="text-sm text-red-600 mt-2">{error}</p>}
         <p className="text-xs text-neutral-400 mt-3">
-          Nur Adressen aufnehmen, die dem Erhalt des Wochenmenüs zugestimmt haben (DSGVO).
+          Hier eingetragene Adressen bekommen erst Mails, wenn sie sich zusätzlich unter
+          culinarium-berlin.de/newsletter anmelden und die Bestätigungsmail bestätigen.
         </p>
       </form>
 
@@ -183,14 +186,14 @@ export default function RecipientManager({ initial }: { initial: Recipient[] }) 
             <Send className="h-4 w-4 text-primary" /> Wochenmenü jetzt senden (Test)
           </p>
           <p className="text-sm text-neutral-500">
-            Schickt das Menü der <strong>laufenden</strong> Woche sofort an alle {active} aktiven Empfänger.
+            Schickt das Menü der <strong>laufenden</strong> Woche sofort an alle {receiving} Empfänger mit bestätigter Anmeldung.
           </p>
           {testMsg && <p className="text-sm text-primary font-medium mt-1">{testMsg}</p>}
         </div>
         <button
           type="button"
           onClick={sendTest}
-          disabled={busy || active === 0}
+          disabled={busy || receiving === 0}
           className="inline-flex items-center justify-center gap-2 bg-white border border-primary/40 text-primary font-semibold text-sm px-5 py-2 rounded-lg hover:bg-primary hover:text-white disabled:opacity-50 whitespace-nowrap"
         >
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
@@ -202,7 +205,7 @@ export default function RecipientManager({ initial }: { initial: Recipient[] }) 
       <div className="bg-white rounded-2xl border border-neutral-100">
         <div className="px-5 py-4 border-b border-neutral-100">
           <h2 className="font-heading font-bold text-neutral-800">
-            Verteiler ({active} aktiv, {initial.length} gesamt)
+            Verteiler ({receiving} bekommen Mails, {active} aktiv, {initial.length} gesamt)
           </h2>
         </div>
         {initial.length === 0 ? (
@@ -222,7 +225,7 @@ export default function RecipientManager({ initial }: { initial: Recipient[] }) 
                   <p className="text-xs text-neutral-500">
                     {r.consentAt
                       ? `Anmeldung bestätigt am ${new Date(r.consentAt).toLocaleDateString("de-DE", { timeZone: "Europe/Berlin" })}`
-                      : "Keine Einwilligung gespeichert"}
+                      : "Keine Einwilligung gespeichert, bekommt keine Mails"}
                   </p>
                 </div>
                 <div className="flex items-center gap-3 shrink-0">

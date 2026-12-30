@@ -35,7 +35,7 @@ export default async function AdminVerteilerPage() {
         <h1 className="font-heading text-2xl font-bold text-neutral-800">Verteiler</h1>
         <p className="text-sm text-neutral-500">
           E-Mail-Verteiler für das Wochenmenü. Wird automatisch{" "}
-          <strong>jeden Freitag</strong> mit dem Menü der kommenden Woche verschickt.
+          <strong>jeden Freitag</strong> mit dem Menü der kommenden Woche verschickt, aber nur an Adressen mit bestätigter Anmeldung.
         </p>
       </div>
       <RecipientManager initial={recipients} />

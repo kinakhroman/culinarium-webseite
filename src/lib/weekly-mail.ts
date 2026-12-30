@@ -6,6 +6,7 @@ import { sendMail } from "@/lib/mailer";
 import { getWeekPlanRows, type WeekPlanRow } from "@/lib/menu-db";
 import { formatWeekRange, formatCurrency, toISODateLocal, DAYS_DE } from "@/lib/utils";
 import { unsubscribeUrl } from "@/lib/unsubscribe";
+import { getConsentDates } from "@/lib/newsletter";
 
 const BASE_URL = process.env.NEXT_PUBLIC_APP_URL || "https://culinarium-berlin.de";
 // "Jetzt vorbestellen" führt direkt auf die Bestellseite mit Wochenmenü-Filter.
@@ -182,7 +183,9 @@ function escapeHtml(s: string): string {
 
 /**
  * Versendet das Menü der Woche ab `weekStart` an alle aktiven Empfänger des
- * Verteilers – einzeln (kein BCC, damit Adressen privat bleiben).
+ * Verteilers mit bestätigter Anmeldung (NewsletterSignup). Adressen ohne
+ * gespeicherte Einwilligung werden seit 30.12.2026 nicht mehr angeschrieben.
+ * Versand einzeln (kein BCC, damit Adressen privat bleiben).
  * Sendet nichts, wenn für die Woche kein Plan hinterlegt ist oder der Verteiler leer ist.
  */
 export async function sendWeeklyMenuMail(
@@ -202,15 +205,16 @@ export async function sendWeeklyMenuMail(
     recipients = [{ email: opts.to.trim().toLowerCase() }];
   } else {
     try {
-      recipients = await db.mailingRecipient.findMany({
-        where: { isActive: true },
-        select: { email: true },
-      });
+      const [active, consent] = await Promise.all([
+        db.mailingRecipient.findMany({ where: { isActive: true }, select: { email: true } }),
+        getConsentDates(),
+      ]);
+      recipients = active.filter((r) => consent.has(r.email));
     } catch {
       return { ok: false, skipped: "Verteiler-Tabelle fehlt – bitte /api/admin/migrate ausführen.", weekRange };
     }
     if (recipients.length === 0) {
-      return { ok: true, skipped: "Kein aktiver Empfänger im Verteiler.", weekRange, recipients: 0 };
+      return { ok: true, skipped: "Kein aktiver Empfänger mit bestätigter Anmeldung im Verteiler.", weekRange, recipients: 0 };
     }
   }
 
