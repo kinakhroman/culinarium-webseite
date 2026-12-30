@@ -86,6 +86,13 @@ npx tsx agent/src/index.ts update-daily-menu
 npx tsx agent/src/index.ts generate-social-post
 ```
 
+### Küchen-Agent (Ausschreibungen)
+
+Sucht werktags per GitHub Actions (`.github/workflows/kuechen-agent.yml`) Ausschreibungen für
+Verpflegung und Catering in Berlin und Brandenburg und legt sie im Admin unter „Ausschreibungen" ab.
+Code: `src/lib/kitchen-agent` (Quellen, Bewertung, Ablauf). Manuell: `POST /api/cron/kitchen-tenders`,
+ältere Tage mit `?end=YYYY-MM-DD&days=10`. Tabelle auf Produktion: `POST /api/admin/migrate?only=tenders`.
+
 ### Automatisierung (Cron/Task Scheduler)
 
 ```cron

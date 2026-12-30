@@ -14,6 +14,7 @@ import {
   ArrowLeft,
   Send,
   Star,
+  FileSearch,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -21,6 +22,7 @@ const sidebarItems = [
   { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
   { label: "Bestellungen", href: "/admin/bestellungen", icon: ShoppingBag },
   { label: "Anfragen", href: "/admin/anfragen", icon: Mail },
+  { label: "Ausschreibungen", href: "/admin/ausschreibungen", icon: FileSearch },
   { label: "Bewertungen", href: "/admin/bewertungen", icon: Star },
   { label: "Speisekarte", href: "/admin/speisekarte", icon: UtensilsCrossed },
   { label: "Wochenplan", href: "/admin/wochenplan", icon: Calendar },
@@ -89,7 +91,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       </aside>
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col">
+      <div className="flex-1 min-w-0 flex flex-col">
         {/* Mobile Header */}
         <header className="lg:hidden bg-white border-b border-neutral-200 px-4 py-3 flex items-center justify-between">
           <Link href="/admin" className="flex items-center gap-2">

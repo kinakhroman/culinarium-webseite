@@ -298,3 +298,30 @@ model Inquiry {
   @@index([type])
   @@index([status])
 }
+
+// Ausschreibungen für Verpflegung und Catering, gefunden vom Küchen-Agenten
+// (src/lib/kitchen-agent). Hat nichts mit den Bauausschreibungen von Burck Bau zu tun.
+model KitchenTender {
+  id          String    @id @default(cuid())
+  externalKey String    @unique
+  source      String    // BUND, BERLIN oder KOOP
+  kind        String    @default("OPEN") // OPEN | PLANNED (nur Vorankündigung)
+  title       String    @db.VarChar(500)
+  buyer       String?
+  place       String?
+  summary     String?   @db.Text
+  url         String    @db.Text
+  value       Float?
+  deadline    DateTime?
+  publishedAt DateTime
+  rating      String    // GOOD | CHECK | HARD
+  reasons     String    @db.Text
+  status      String    @default("NEW")
+  note        String?   @db.Text
+  notifiedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @default(now()) @updatedAt
+
+  @@index([status])
+  @@index([deadline])
+}

@@ -1,0 +1,25 @@
+name: Küchen-Agent Ausschreibungen
+
+# Sucht werktags Ausschreibungen für Verpflegung und Catering und legt sie im
+# Admin unter „Ausschreibungen" ab. Getrennt vom Social-Posting und von Burck Bau.
+# Neue passende Treffer meldet die Website per Mail an info@culinarium-berlin.de.
+
+on:
+  schedule:
+    - cron: "37 6 * * 1-5" # 07:37 Uhr im Winter, 08:37 Uhr im Sommer
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  suchen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ausschreibungen suchen
+        shell: pwsh
+        env:
+          API_KEY: ${{ secrets.MENU_API_KEY }}
+        run: |
+          .github/scripts/call-cron.ps1 -Label "Küchen-Agent" -Url "https://culinarium-berlin.de/api/cron/kitchen-tenders"

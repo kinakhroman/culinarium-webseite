@@ -55,6 +55,42 @@ async function migrateNewsletter(): Promise<string> {
   }
 }
 
+/** Ausschreibungen für die Küche (Küchen-Agent). Mehrfach ausführbar. */
+async function migrateTenders(): Promise<string> {
+  try {
+    await db.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS \`KitchenTender\` (
+        \`id\` VARCHAR(191) NOT NULL,
+        \`externalKey\` VARCHAR(191) NOT NULL,
+        \`source\` VARCHAR(191) NOT NULL,
+        \`kind\` VARCHAR(191) NOT NULL DEFAULT 'OPEN',
+        \`title\` VARCHAR(500) NOT NULL,
+        \`buyer\` VARCHAR(191) NULL,
+        \`place\` VARCHAR(191) NULL,
+        \`summary\` TEXT NULL,
+        \`url\` TEXT NOT NULL,
+        \`value\` DOUBLE NULL,
+        \`deadline\` DATETIME(3) NULL,
+        \`publishedAt\` DATETIME(3) NOT NULL,
+        \`rating\` VARCHAR(191) NOT NULL,
+        \`reasons\` TEXT NOT NULL,
+        \`status\` VARCHAR(191) NOT NULL DEFAULT 'NEW',
+        \`note\` TEXT NULL,
+        \`notifiedAt\` DATETIME(3) NULL,
+        \`createdAt\` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+        \`updatedAt\` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+        PRIMARY KEY (\`id\`),
+        UNIQUE INDEX \`KitchenTender_externalKey_key\`(\`externalKey\`),
+        INDEX \`KitchenTender_status_idx\`(\`status\`),
+        INDEX \`KitchenTender_deadline_idx\`(\`deadline\`)
+      ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
+    `);
+    return "ok";
+  } catch (e) {
+    return `Fehler: ${e instanceof Error ? e.message : "unbekannt"}`;
+  }
+}
+
 /**
  * POST /api/admin/migrate – legt fehlende Tabellen idempotent an.
  * Nötig, weil der Hostinger-Build-Container die DB nicht erreicht
@@ -75,16 +111,18 @@ export async function POST(req: Request) {
 
   const results: Record<string, string> = {};
 
-  // ?only=review|newsletter: nur diese Tabelle anpassen, Speisekarte und Rest unberührt lassen.
+  // ?only=review|newsletter|tenders: nur diese Tabelle anpassen, Speisekarte und Rest unberührt lassen.
   const only = new URL(req.url).searchParams.get("only");
   if (only !== null) {
     if (only === "review") results.Review = await migrateReview();
     else if (only === "newsletter") results.NewsletterSignup = await migrateNewsletter();
+    else if (only === "tenders") results.KitchenTender = await migrateTenders();
     else return NextResponse.json({ error: "Unbekannter Wert für only" }, { status: 400 });
     return NextResponse.json({ success: true, tables: results });
   }
   results.Review = await migrateReview();
   results.NewsletterSignup = await migrateNewsletter();
+  results.KitchenTender = await migrateTenders();
 
   try {
     await db.$executeRawUnsafe(`
