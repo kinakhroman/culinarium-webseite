@@ -12,8 +12,10 @@ export type TenderRating = keyof typeof TENDER_RATINGS;
 
 /** Darüber braucht es mehr Personal und Referenzen, als die Küche heute hat. */
 const MAX_VALUE = 150_000;
-/** Regelmäßige Essen je Tag; heute sind es 20 bis 25, etwas mehr ist möglich. */
-const MAX_MEALS = 60;
+/** Kita und Schule laufen über Jahre: 150 Essen x 200 Tage x 5 € x 4 Jahre */
+const MAX_VALUE_CHILDREN = 600_000;
+/** Regelmäßige Essen je Tag. Heute sind es 20 bis 25; Roman würde dafür Leute einstellen (30.12.2026). */
+const MAX_MEALS = 150;
 /** Auf true stellen, sobald Culinarium eigene Catering-Referenzen vorlegen kann. */
 const HAS_REFERENCES = false;
 /** Berlin, Barnim, Dahme-Spreewald, Märkisch-Oderland, Oder-Spree */
@@ -45,10 +47,12 @@ export function assessTender(
     rating = "GOOD";
     reasons.push("Catering oder Bewirtung für Veranstaltungen, gut planbar");
   }
-  if (t.value && t.value > MAX_VALUE) lower("HARD", "Auftragswert über 150.000 €");
+  const maxValue = CHILDREN.test(text) ? MAX_VALUE_CHILDREN : MAX_VALUE;
+  if (t.value && t.value > maxValue) lower("HARD", `Auftragswert über ${maxValue.toLocaleString("de-DE")} €`);
   if (OPERATE.test(text)) lower("HARD", "Betrieb einer Kantine oder Fläche vor Ort");
   if (MASS.test(text)) lower("HARD", "Große Mengen, meist auch am Wochenende");
-  if (MANY_CHILDREN.test(t.title)) lower("HARD", "Mehrere Kitas oder Schulen auf einmal, deutlich mehr Essen als bisher");
+  // Die Menge steht in den Unterlagen, oft lässt sich ein kleiner Teil einzeln anbieten.
+  if (!facts && MANY_CHILDREN.test(t.title)) lower("CHECK", "Mehrere Kitas oder Schulen auf einmal, Menge prüfen");
   if (!facts && FRAMEWORK.test(t.title)) lower("CHECK", "Rahmenvertrag über längere Zeit, Umfang prüfen");
   if (!facts && !t.summary) lower("CHECK", "Umfang und Anforderungen stehen nur in den Unterlagen");
   if (CHILDREN.test(text)) lower("CHECK", "Kita oder Schule: Vorgaben zu Bio, Kostformen und Referenzen prüfen");
