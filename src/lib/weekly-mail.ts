@@ -79,6 +79,9 @@ export function buildText(rows: WeekPlanRow[], weekRange: string, menuLink: stri
     "Guten Appetit – euer Culinarium-Team am Biesenhorst",
     "",
     `Keine Mails mehr gewünscht? Hier mit einem Klick abmelden: ${unsubLink}`,
+    "",
+    `Impressum: ${BASE_URL}/impressum`,
+    `Datenschutz: ${BASE_URL}/datenschutz`,
   ].join("\n");
 }
 
@@ -159,6 +162,9 @@ export function buildHtml(rows: WeekPlanRow[], weekRange: string, menuLink: stri
             Keine Mails mehr gewünscht? Ein Klick genügt:
           </div>
           <a href="${unsubLink}" style="display:inline-block;margin-top:10px;background:#fff;border:1px solid #CDBBA3;color:${INK};text-decoration:none;font-weight:600;font-size:13px;padding:8px 20px;border-radius:999px;">Newsletter abbestellen</a>
+          <div style="color:${INK_SOFT};font-size:12px;line-height:1.6;margin-top:14px;">
+            <a href="${BASE_URL}/impressum" style="color:${BRAND};">Impressum</a> &middot; <a href="${BASE_URL}/datenschutz" style="color:${BRAND};">Datenschutz</a>
+          </div>
         </td></tr>
       </table>
     </td></tr>
