@@ -6,6 +6,7 @@ import { getWeekStart, toISODateLocal, formatWeekRange, DAYS_DE } from "@/lib/ut
 import { generateCaptions } from "@/lib/ai-content";
 import { postToBoth, metaConfigured } from "@/lib/social-publish";
 import { addAllergens, weeklyAllergenBlock, WEEKLY_ALLERGEN_FALLBACK } from "@/lib/allergen-caption";
+import { alertFailedPosts } from "@/lib/social-alert";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
@@ -31,6 +32,7 @@ async function authorized(req: Request): Promise<boolean> {
 }
 
 async function run() {
+  const runStart = new Date();
   if (!metaConfigured()) {
     return NextResponse.json(
       { ok: false, error: "Meta nicht konfiguriert (META_GRAPH_TOKEN / FACEBOOK_PAGE_ID / INSTAGRAM_BUSINESS_ACCOUNT_ID fehlt)" },
@@ -108,8 +110,15 @@ async function run() {
     });
   }
 
+  const alerted = await alertFailedPosts(
+    `Wochenmenü ${weekRange}`,
+    results.map((r) => ({ label: r.platform === "facebook" ? "Facebook" : "Instagram", ok: r.ok, error: r.error })),
+    runStart
+  );
+
   return NextResponse.json({
     ok: true,
+    alerted,
     weekRange,
     gerichte: items.length,
     posterUrl,

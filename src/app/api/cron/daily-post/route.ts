@@ -6,6 +6,7 @@ import { getWeekStart, DAYS_DE, formatCurrency, slugify } from "@/lib/utils";
 import { generateDailyCaption } from "@/lib/ai-content";
 import { postToBoth, postStoryToInstagram, metaConfigured } from "@/lib/social-publish";
 import { addAllergens, dailyAllergenLine } from "@/lib/allergen-caption";
+import { alertFailedPosts } from "@/lib/social-alert";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
@@ -123,8 +124,18 @@ async function run() {
     },
   });
 
+  const alerted = await alertFailedPosts(
+    `Tagesgericht ${dayName}, ${dish.name}`,
+    [
+      ...feed.map((r) => ({ label: r.platform === "facebook" ? "Facebook" : "Instagram", ok: r.ok, error: r.error })),
+      { label: "Instagram-Story", ok: story.ok, error: story.error },
+    ],
+    now
+  );
+
   return NextResponse.json({
     ok: true,
+    alerted,
     tag: dayName,
     gericht: dish.name,
     imageUrl,
