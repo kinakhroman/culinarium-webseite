@@ -41,14 +41,10 @@ const nextConfig: NextConfig = {
       { source: "/baustellen-catering/imbisswagen", destination: "/baustellen-catering", permanent: true },
     ];
   },
-  images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "**",
-      },
-    ],
-  },
+  // Bewusst KEINE remotePatterns: Der Bilddienst (/_next/image) verarbeitet nur
+  // Bilder der eigenen Seite. Vorher war jede fremde https-Adresse erlaubt, damit
+  // konnte jeder dem Server beliebige Dateien zum Umrechnen unterschieben.
+  images: { remotePatterns: [] },
 };
 
 export default nextConfig;
